@@ -1,0 +1,53 @@
+/// Kênh đặt phòng. Grain: 1 dòng = 1 kênh (6 dòng).
+table Dim_Channel
+	lineageTag: 24e91e74-4a62-495f-a4c7-0c4977f116d6
+
+	column ChannelID
+		dataType: string
+		isHidden
+		lineageTag: d0e3106b-55f2-48c9-93c0-c99687290fc8
+		summarizeBy: none
+		sourceColumn: ChannelID
+
+	column ChannelName
+		dataType: string
+		lineageTag: af51ad62-db74-4dca-8cd7-a1516eca7e51
+		isDefaultLabel
+		summarizeBy: none
+		sourceColumn: ChannelName
+
+	/// Direct, OTA, Travel Agent, Corporate
+	column ChannelGroup
+		dataType: string
+		lineageTag: 7814427d-e895-4532-9f74-ffa5c0db7c2b
+		summarizeBy: none
+		sourceColumn: ChannelGroup
+
+	/// Tỷ lệ hoa hồng chuẩn của kênh. Tỷ lệ thực tế từng booking: measure [Commission %].
+	column CommissionRate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: fd52f96d-efd8-49de-bc88-e6d2ffe8734f
+		summarizeBy: none
+		sourceColumn: CommissionRate
+
+	hierarchy 'Channel Hierarchy'
+		lineageTag: ad8d52f6-638c-462b-9149-cdea33e876c6
+
+		level ChannelGroup
+			lineageTag: 87fa98b6-3994-4b8d-8f65-acc8e99049f7
+			column: ChannelGroup
+
+		level ChannelName
+			lineageTag: e906b04a-cbe5-48c8-bc91-7ff788bcb1e5
+			column: ChannelName
+
+	partition Dim_Channel = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "Dim_Channel.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"ChannelID", type text}, {"ChannelName", type text}, {"ChannelGroup", type text}, {"CommissionRate", type number}}, "en-US")
+				in
+				    Typed
+

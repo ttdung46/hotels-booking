@@ -1,0 +1,88 @@
+/// Đêm phòng đã ở. Grain: 1 dòng = 1 đêm của 1 booking Checked-Out. Nguồn của revenue, room nights, ADR, occupancy theo stay date.
+table Fact_RoomNight
+	lineageTag: f7e48c14-a7a6-4dba-b4ce-2fc2f071837a
+
+	column BookingID
+		dataType: string
+		isHidden
+		lineageTag: 95f80565-1ad5-4088-a8fb-4d073cc9f9ae
+		summarizeBy: none
+		sourceColumn: BookingID
+
+	column StayDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 65dc911e-72e7-4493-a50f-4bfb8c311da4
+		summarizeBy: none
+		sourceColumn: StayDate
+
+	column HotelID
+		dataType: string
+		isHidden
+		lineageTag: 33c7ee65-304e-49c8-8460-59054734e2d3
+		summarizeBy: none
+		sourceColumn: HotelID
+
+	column RoomTypeID
+		dataType: string
+		isHidden
+		lineageTag: 788fa112-d337-41b1-98e1-0a165b3b1983
+		summarizeBy: none
+		sourceColumn: RoomTypeID
+
+	column ChannelID
+		dataType: string
+		isHidden
+		lineageTag: 6a761dd7-43b0-4c0a-8a8f-ce97172d5b4a
+		summarizeBy: none
+		sourceColumn: ChannelID
+
+	column CountryCode
+		dataType: string
+		isHidden
+		lineageTag: 8142deb3-970d-4b58-8830-a6fb329d027c
+		summarizeBy: none
+		sourceColumn: CountryCode
+
+	column GuestSegment
+		dataType: string
+		isHidden
+		lineageTag: c660676f-16b9-4edc-baad-8c88cdf1bc28
+		summarizeBy: none
+		sourceColumn: GuestSegment
+
+	column RoomRevenue
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: 19715233-db2e-49ef-9a81-6c8e6f8a1695
+		summarizeBy: sum
+		sourceColumn: RoomRevenue
+
+	column CommissionAmount
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: b786340b-997f-4ba5-a8d6-461e2b5e7933
+		summarizeBy: sum
+		sourceColumn: CommissionAmount
+
+	column NetRoomRevenue
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: 0f88de52-8455-4675-b079-6d38cbf25b14
+		summarizeBy: sum
+		sourceColumn: NetRoomRevenue
+
+	partition Fact_RoomNight = m
+		mode: import
+		source =
+				let
+				    Files = Table.SelectRows(Folder.Files(DataFolder & "Fact_RoomNight"), each Text.Lower([Extension]) = ".csv"),
+				    Combined = Table.Combine(List.Transform(Files[Content], each Table.PromoteHeaders(Csv.Document(_, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]))),
+				    Typed = Table.TransformColumnTypes(Combined, {{"BookingID", type text}, {"StayDate", type date}, {"HotelID", type text}, {"RoomTypeID", type text}, {"ChannelID", type text}, {"CountryCode", type text}, {"GuestSegment", type text}, {"RoomRevenue", Currency.Type}, {"CommissionAmount", Currency.Type}, {"NetRoomRevenue", Currency.Type}}, "en-US")
+				in
+				    Typed
+

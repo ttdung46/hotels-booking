@@ -1,0 +1,5 @@
+RoomTypeID,RoomTypeName,PriceIndex,AvailableAt
+RT1,Standard,1.0,All
+RT2,Deluxe,1.35,All
+RT3,Suite,2.1,All
+RT4,Pool Villa,2.8,Resort only

@@ -1,0 +1,82 @@
+relationship Fact_RoomNight_StayDate_Dim_Date_Date
+	fromColumn: Fact_RoomNight.StayDate
+	toColumn: Dim_Date.Date
+
+relationship Fact_Booking_ArrivalDate_Dim_Date_Date
+	fromColumn: Fact_Booking.ArrivalDate
+	toColumn: Dim_Date.Date
+
+relationship Fact_Booking_BookingDate_Dim_Date_Date
+	isActive: false
+	fromColumn: Fact_Booking.BookingDate
+	toColumn: Dim_Date.Date
+
+relationship Fact_Booking_CancellationDate_Dim_Date_Date
+	isActive: false
+	fromColumn: Fact_Booking.CancellationDate
+	toColumn: Dim_Date.Date
+
+relationship Fact_RoomInventory_Date_Dim_Date_Date
+	fromColumn: Fact_RoomInventory.Date
+	toColumn: Dim_Date.Date
+
+relationship Fact_Plan_MonthStart_Dim_Date_Date
+	fromColumn: Fact_Plan.MonthStart
+	toColumn: Dim_Date.Date
+
+relationship Fact_Booking_HotelID_Dim_Hotel_HotelID
+	fromColumn: Fact_Booking.HotelID
+	toColumn: Dim_Hotel.HotelID
+
+relationship Fact_RoomNight_HotelID_Dim_Hotel_HotelID
+	fromColumn: Fact_RoomNight.HotelID
+	toColumn: Dim_Hotel.HotelID
+
+relationship Fact_RoomInventory_HotelID_Dim_Hotel_HotelID
+	fromColumn: Fact_RoomInventory.HotelID
+	toColumn: Dim_Hotel.HotelID
+
+relationship Fact_Plan_HotelID_Dim_Hotel_HotelID
+	fromColumn: Fact_Plan.HotelID
+	toColumn: Dim_Hotel.HotelID
+
+relationship Fact_Booking_ChannelID_Dim_Channel_ChannelID
+	fromColumn: Fact_Booking.ChannelID
+	toColumn: Dim_Channel.ChannelID
+
+relationship Fact_RoomNight_ChannelID_Dim_Channel_ChannelID
+	fromColumn: Fact_RoomNight.ChannelID
+	toColumn: Dim_Channel.ChannelID
+
+relationship Fact_Plan_ChannelID_Dim_Channel_ChannelID
+	fromColumn: Fact_Plan.ChannelID
+	toColumn: Dim_Channel.ChannelID
+
+relationship Fact_Booking_RoomTypeID_Dim_RoomType_RoomTypeID
+	fromColumn: Fact_Booking.RoomTypeID
+	toColumn: Dim_RoomType.RoomTypeID
+
+relationship Fact_RoomNight_RoomTypeID_Dim_RoomType_RoomTypeID
+	fromColumn: Fact_RoomNight.RoomTypeID
+	toColumn: Dim_RoomType.RoomTypeID
+
+relationship Fact_Booking_CountryCode_Dim_Country_CountryCode
+	fromColumn: Fact_Booking.CountryCode
+	toColumn: Dim_Country.CountryCode
+
+relationship Fact_RoomNight_CountryCode_Dim_Country_CountryCode
+	fromColumn: Fact_RoomNight.CountryCode
+	toColumn: Dim_Country.CountryCode
+
+relationship Fact_Booking_GuestSegment_Dim_GuestSegment_GuestSegment
+	fromColumn: Fact_Booking.GuestSegment
+	toColumn: Dim_GuestSegment.GuestSegment
+
+relationship Fact_RoomNight_GuestSegment_Dim_GuestSegment_GuestSegment
+	fromColumn: Fact_RoomNight.GuestSegment
+	toColumn: Dim_GuestSegment.GuestSegment
+
+relationship Fact_Booking_GuestID_Dim_Guest_GuestID
+	fromColumn: Fact_Booking.GuestID
+	toColumn: Dim_Guest.GuestID
+

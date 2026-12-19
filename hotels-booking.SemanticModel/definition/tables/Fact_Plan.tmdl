@@ -1,0 +1,66 @@
+/// Kế hoạch. Grain: 1 dòng = 1 tháng × khách sạn × kênh (01/2023–12/2026). Nối Dim_Date qua ngày đầu tháng; chỉ dùng ở mức tháng trở lên.
+table Fact_Plan
+	lineageTag: cf3d3121-bc58-4868-bbeb-aa7aed05637d
+
+	column MonthStart
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 89f40e4f-39df-46b3-9b3d-504a08bdd1f8
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+	column HotelID
+		dataType: string
+		isHidden
+		lineageTag: 3956e689-f65e-4178-92a1-383a57a00b43
+		summarizeBy: none
+		sourceColumn: HotelID
+
+	column ChannelID
+		dataType: string
+		isHidden
+		lineageTag: cab7e633-85f0-4b77-99c0-2782d28a0522
+		summarizeBy: none
+		sourceColumn: ChannelID
+
+	column PlanRoomNights
+		dataType: int64
+		isHidden
+		lineageTag: cf7a1dd8-663c-4daf-86a7-4099a441308f
+		summarizeBy: sum
+		sourceColumn: PlanRoomNights
+
+	column PlanRoomRevenue
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: 33cc3779-a6ac-4e59-a231-5edfd30990b3
+		summarizeBy: sum
+		sourceColumn: PlanRoomRevenue
+
+	column PlanCommission
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: 33b062a7-7d4c-46ae-a6da-1d856472856a
+		summarizeBy: sum
+		sourceColumn: PlanCommission
+
+	column PlanNetRoomRevenue
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: a6a7dabb-5e30-485c-b2ee-2b72c37a751f
+		summarizeBy: sum
+		sourceColumn: PlanNetRoomRevenue
+
+	partition Fact_Plan = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "Fact_Plan.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"MonthStart", type date}, {"HotelID", type text}, {"ChannelID", type text}, {"PlanRoomNights", Int64.Type}, {"PlanRoomRevenue", Currency.Type}, {"PlanCommission", Currency.Type}, {"PlanNetRoomRevenue", Currency.Type}}, "en-US")
+				in
+				    Typed
+

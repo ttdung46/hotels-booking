@@ -1,0 +1,30 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table Dim_Date
+ref table Dim_Hotel
+ref table Dim_RoomType
+ref table Dim_Channel
+ref table Dim_Country
+ref table Dim_GuestSegment
+ref table Dim_Guest
+ref table Fact_Booking
+ref table Fact_RoomNight
+ref table Fact_RoomInventory
+ref table Fact_Plan
+ref table _Measures
+ref table 'Time Comparison'
+
+ref cultureInfo en-US
+

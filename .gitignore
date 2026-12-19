@@ -1,0 +1,15 @@
+# Power BI Desktop local files (per user, rebuilt on open/refresh)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Old single-file copy of the report; the PBIP folders are the source of truth
+*.pbix
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# OS and editor clutter
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/

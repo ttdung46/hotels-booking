@@ -1,0 +1,7 @@
+ChannelID,ChannelName,ChannelGroup,CommissionRate
+CH01,Brand Website,Direct,0.03
+CH02,Phone & Walk-in,Direct,0.0
+CH03,OTA Alpha,OTA,0.18
+CH04,OTA Beta,OTA,0.15
+CH05,Travel Agent & Wholesaler,Travel Agent,0.12
+CH06,Corporate Contract,Corporate,0.0

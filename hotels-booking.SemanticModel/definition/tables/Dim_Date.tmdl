@@ -1,0 +1,132 @@
+/// Lịch ngày 01/01/2022–31/12/2026. Grain: 1 dòng = 1 ngày. Date table của model.
+table Dim_Date
+	lineageTag: 93c98c8b-1daf-4207-88fd-f84956a20cad
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isUnique
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: bd7a54f6-a8f5-4c47-a26d-8ea4229ff83e
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 0bd1a0d5-192e-4f61-8e92-af465c22fd8d
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		lineageTag: 29ba65be-fc8d-497e-9ac5-20e4fa2fff4f
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column MonthNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0e4ffbcf-cff3-45b2-8292-edff7806a1d1
+		summarizeBy: none
+		sourceColumn: MonthNo
+
+	column MonthName
+		dataType: string
+		lineageTag: c6ec08d1-d09d-485d-8e5f-86f208509e0f
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNo
+
+	column YearMonth
+		dataType: string
+		lineageTag: c24ca4f5-307d-4661-9719-c7847e96c2ef
+		summarizeBy: none
+		sourceColumn: YearMonth
+		sortByColumn: MonthStart
+
+	column MonthStart
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 64545168-0f60-47a2-a623-627122ad8629
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+	/// 1 = thứ Hai … 7 = Chủ nhật
+	column WeekdayNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 74feacaf-13e1-4e62-abb0-6fd1973003af
+		summarizeBy: none
+		sourceColumn: WeekdayNo
+
+	column WeekdayName
+		dataType: string
+		lineageTag: 217663e0-c7fb-44e0-b1e2-0df6e1d50c31
+		summarizeBy: none
+		sourceColumn: WeekdayName
+		sortByColumn: WeekdayNo
+
+	/// 1 = thứ Bảy hoặc Chủ nhật
+	column IsWeekend
+		dataType: int64
+		formatString: 0
+		lineageTag: 9884d51e-2766-4ce6-8a54-47288a4598a5
+		summarizeBy: none
+		sourceColumn: IsWeekend
+
+	column ISOWeek
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a44623e-0730-426b-b688-fa835f1e91e4
+		summarizeBy: none
+		sourceColumn: ISOWeek
+
+	/// 1 = kỳ nghỉ đông châu Âu (20/12–06/01 và 10/02–28/02)
+	column EUWinterHoliday
+		dataType: int64
+		formatString: 0
+		lineageTag: f367f922-0f20-4773-a86b-048ec117dcca
+		summarizeBy: none
+		sourceColumn: EUWinterHoliday
+
+	/// 1 = ngày có dữ liệu thực tế (01/01/2023–30/11/2026). Dùng trong measure PY và vs Plan.
+	column IsActualPeriod
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d14d8482-2403-4c60-a20c-2198db6f8a08
+		summarizeBy: none
+		sourceColumn: IsActualPeriod
+
+	hierarchy Calendar
+		lineageTag: d2dffb96-e11f-4f6e-a957-2a819cac95df
+
+		level Year
+			lineageTag: 2771c2c5-cdd6-4689-a23c-93b987a2b654
+			column: Year
+
+		level Quarter
+			lineageTag: 05f56fd8-f60e-4ca1-aed4-0b1153750abe
+			column: Quarter
+
+		level Month
+			lineageTag: 27bfc09a-f9da-4866-a320-13478b89ce3e
+			column: MonthName
+
+		level Date
+			lineageTag: e9ddb649-1438-4c6c-a71a-a49527a67858
+			column: Date
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "Dim_Date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"Date", type date}, {"Year", Int64.Type}, {"Quarter", type text}, {"MonthNo", Int64.Type}, {"MonthName", type text}, {"YearMonth", type text}, {"MonthStart", type date}, {"WeekdayNo", Int64.Type}, {"WeekdayName", type text}, {"IsWeekend", Int64.Type}, {"ISOWeek", Int64.Type}, {"EUWinterHoliday", Int64.Type}, {"IsActualPeriod", Int64.Type}}, "en-US")
+				in
+				    Typed
+

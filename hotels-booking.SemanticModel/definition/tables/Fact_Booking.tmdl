@@ -1,0 +1,236 @@
+/// Booking. Grain: 1 dòng = 1 booking, gồm cả Canceled và No-Show. Quan hệ ngày active theo ArrivalDate; BookingDate và CancellationDate inactive.
+table Fact_Booking
+	lineageTag: 2f5c0bf5-f9cf-4f49-9bf6-72b056e63b94
+
+	/// Mã booking (degenerate dimension), dùng cho drill-through
+	column BookingID
+		dataType: string
+		lineageTag: 5d53ef2f-78e0-46bd-9ee2-ed9ee8ebfa91
+		summarizeBy: none
+		sourceColumn: BookingID
+
+	column BookingDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 23663aee-bbe7-433e-89ce-cba260cbb795
+		summarizeBy: none
+		sourceColumn: BookingDate
+
+	column ArrivalDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 76d24ef0-28d5-4a3f-a3e3-9d1c52fa474f
+		summarizeBy: none
+		sourceColumn: ArrivalDate
+
+	column DepartureDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 3013d637-4d3e-4764-95e5-81d4b51c8c74
+		summarizeBy: none
+		sourceColumn: DepartureDate
+
+	column CancellationDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 3496aadd-8387-4c4c-9291-469d81bd476a
+		summarizeBy: none
+		sourceColumn: CancellationDate
+
+	column Nights
+		dataType: int64
+		isHidden
+		lineageTag: 35e5056e-7a55-43c6-9001-c819fa0a7261
+		summarizeBy: sum
+		sourceColumn: Nights
+
+	column HotelID
+		dataType: string
+		isHidden
+		lineageTag: 532161e2-6b06-4bf9-84b0-4fc2cb5a8df1
+		summarizeBy: none
+		sourceColumn: HotelID
+
+	column RoomTypeID
+		dataType: string
+		isHidden
+		lineageTag: 1f9679e7-415c-436a-84d4-1be049bad413
+		summarizeBy: none
+		sourceColumn: RoomTypeID
+
+	column ChannelID
+		dataType: string
+		isHidden
+		lineageTag: b0524d6e-3815-45dc-b1a2-b6685dedde2a
+		summarizeBy: none
+		sourceColumn: ChannelID
+
+	column GuestID
+		dataType: string
+		isHidden
+		lineageTag: 4a1c5c8c-2098-4297-87cb-58f8ed9047c9
+		summarizeBy: none
+		sourceColumn: GuestID
+
+	column CountryCode
+		dataType: string
+		isHidden
+		lineageTag: df231a53-0ea8-46e0-81b2-eb3e53c7135a
+		summarizeBy: none
+		sourceColumn: CountryCode
+
+	column GuestSegment
+		dataType: string
+		isHidden
+		lineageTag: 87e11711-08d6-46f5-9649-14085cae4356
+		summarizeBy: none
+		sourceColumn: GuestSegment
+
+	column Adults
+		dataType: int64
+		isHidden
+		lineageTag: f26c9546-b089-4d53-ab5b-557152aaae13
+		summarizeBy: sum
+		sourceColumn: Adults
+
+	column Children
+		dataType: int64
+		isHidden
+		lineageTag: 06940670-4939-4556-9a3f-cfdfba970e69
+		summarizeBy: sum
+		sourceColumn: Children
+
+	/// No Deposit, Partial Deposit, Non-Refundable
+	column DepositType
+		dataType: string
+		lineageTag: 3f26ad91-a384-4e6d-9dfd-5dd3fa8e9a62
+		summarizeBy: none
+		sourceColumn: DepositType
+
+	/// Số ngày từ BookingDate đến ArrivalDate
+	column LeadTime
+		dataType: int64
+		isHidden
+		lineageTag: c1d2c94b-369c-4f53-8e18-03152be5acf7
+		summarizeBy: none
+		sourceColumn: LeadTime
+
+	/// Checked-Out, Canceled, No-Show
+	column Status
+		dataType: string
+		lineageTag: 411c3016-edeb-4405-8018-316a01012888
+		summarizeBy: none
+		sourceColumn: Status
+
+	/// 1 = khách đã từng đặt trước đó
+	column IsRepeatGuest
+		dataType: int64
+		lineageTag: 5bdb7c3c-6dad-4d80-810c-8aa1732c696a
+		summarizeBy: none
+		sourceColumn: IsRepeatGuest
+
+	/// Giá trung bình/đêm của booking. Không cộng được; dùng measure [ADR].
+	column ADR
+		dataType: decimal
+		isHidden
+		formatString: $#,0.00
+		lineageTag: ca1fb3ba-339d-4957-830c-5ab4202b4c49
+		summarizeBy: none
+		sourceColumn: ADR
+
+	column BookedRoomRevenue
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: 96952693-be86-4d47-9278-fa69a2c96e83
+		summarizeBy: sum
+		sourceColumn: BookedRoomRevenue
+
+	column RoomRevenue
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: 335942ef-0095-4a01-9cfc-e75948bb7088
+		summarizeBy: sum
+		sourceColumn: RoomRevenue
+
+	column CommissionRate
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: 07e9b4f4-e176-4f4c-8242-5154bdfa0a8f
+		summarizeBy: none
+		sourceColumn: CommissionRate
+
+	column CommissionAmount
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: 2eb10846-dca2-4da3-b672-4de70ef59fc3
+		summarizeBy: sum
+		sourceColumn: CommissionAmount
+
+	column NetRoomRevenue
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: 57cc8adf-450d-4edf-81a8-7e591f485f4d
+		summarizeBy: sum
+		sourceColumn: NetRoomRevenue
+
+	column AncillarySpend
+		dataType: decimal
+		isHidden
+		formatString: $#,0
+		lineageTag: 9fe4c906-7f3e-4146-aff0-68d9438f9795
+		summarizeBy: sum
+		sourceColumn: AncillarySpend
+
+	column ReviewScore
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 2b5874de-a2c8-4294-826a-e475f791e2b9
+		summarizeBy: none
+		sourceColumn: ReviewScore
+
+	column 'Lead Time Band'
+		dataType: string
+		lineageTag: 089f8a70-dea4-4bcc-b03d-262187fe7fa0
+		summarizeBy: none
+		sourceColumn: Lead Time Band
+		sortByColumn: 'Lead Time Band Sort'
+
+	column 'Lead Time Band Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 28097103-7553-498e-a4c9-bc1e96d64baf
+		summarizeBy: none
+		sourceColumn: Lead Time Band Sort
+
+	/// GuestSegment, tách Family thành European Family và Family, other markets
+	column 'Guest Group'
+		dataType: string
+		lineageTag: 15041696-c521-413d-b0e0-bba8f0de7a87
+		summarizeBy: none
+		sourceColumn: Guest Group
+
+	partition Fact_Booking = m
+		mode: import
+		source =
+				let
+				    Files = Table.SelectRows(Folder.Files(DataFolder & "Fact_Booking"), each Text.Lower([Extension]) = ".csv"),
+				    Combined = Table.Combine(List.Transform(Files[Content], each Table.PromoteHeaders(Csv.Document(_, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]))),
+				    Blanks = Table.ReplaceValue(Combined, "", null, Replacer.ReplaceValue, {"CancellationDate", "ReviewScore"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"BookingID", type text}, {"BookingDate", type date}, {"ArrivalDate", type date}, {"DepartureDate", type date}, {"CancellationDate", type date}, {"Nights", Int64.Type}, {"HotelID", type text}, {"RoomTypeID", type text}, {"ChannelID", type text}, {"GuestID", type text}, {"CountryCode", type text}, {"GuestSegment", type text}, {"Adults", Int64.Type}, {"Children", Int64.Type}, {"DepositType", type text}, {"LeadTime", Int64.Type}, {"Status", type text}, {"IsRepeatGuest", Int64.Type}, {"ADR", Currency.Type}, {"BookedRoomRevenue", Currency.Type}, {"RoomRevenue", Currency.Type}, {"CommissionRate", type number}, {"CommissionAmount", Currency.Type}, {"NetRoomRevenue", Currency.Type}, {"AncillarySpend", Currency.Type}, {"ReviewScore", type number}}, "en-US"),
+				    Countries = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "Dim_Country.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]),
+				    RegionByCode = Record.FromList(Countries[Region], Countries[CountryCode]),
+				    LeadBand = Table.AddColumn(Typed, "Lead Time Band", each if [LeadTime] <= 7 then "0–7 days" else if [LeadTime] <= 30 then "8–30 days" else if [LeadTime] <= 90 then "31–90 days" else "90+ days", type text),
+				    LeadSort = Table.AddColumn(LeadBand, "Lead Time Band Sort", each if [LeadTime] <= 7 then 1 else if [LeadTime] <= 30 then 2 else if [LeadTime] <= 90 then 3 else 4, Int64.Type),
+				    GuestGroup = Table.AddColumn(LeadSort, "Guest Group", each if [GuestSegment] = "Family" then (if Record.FieldOrDefault(RegionByCode, [CountryCode]) = "Europe" then "European Family" else "Family, other markets") else [GuestSegment], type text)
+				in
+				    GuestGroup
+

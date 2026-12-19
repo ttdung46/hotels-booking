@@ -1,0 +1,42 @@
+/// Loại phòng. Grain: 1 dòng = 1 loại phòng (4 dòng).
+table Dim_RoomType
+	lineageTag: daf40f90-3db4-47bd-bea4-c813ca548046
+
+	column RoomTypeID
+		dataType: string
+		isHidden
+		lineageTag: aeba6d1f-c223-4de7-8a46-67a683a644df
+		summarizeBy: none
+		sourceColumn: RoomTypeID
+
+	column RoomTypeName
+		dataType: string
+		lineageTag: fdd48468-76ed-4ae1-ab09-316cbc5ed4e8
+		isDefaultLabel
+		summarizeBy: none
+		sourceColumn: RoomTypeName
+
+	/// Hệ số giá so với phòng Standard (= 1.00)
+	column PriceIndex
+		dataType: double
+		formatString: 0.00
+		lineageTag: e9916f2e-4e00-4799-b7b9-20f54d172c77
+		summarizeBy: none
+		sourceColumn: PriceIndex
+
+	/// All hoặc Resort only
+	column AvailableAt
+		dataType: string
+		lineageTag: 27f29e5f-99fe-49b1-a516-e41fd86adf98
+		summarizeBy: none
+		sourceColumn: AvailableAt
+
+	partition Dim_RoomType = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "Dim_RoomType.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"RoomTypeID", type text}, {"RoomTypeName", type text}, {"PriceIndex", type number}, {"AvailableAt", type text}}, "en-US")
+				in
+				    Typed
+

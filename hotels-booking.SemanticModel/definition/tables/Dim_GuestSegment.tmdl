@@ -1,0 +1,17 @@
+/// Nhóm khách, dùng chung cho Fact_Booking và Fact_RoomNight. Grain: 1 dòng = 1 nhóm (5 dòng).
+table Dim_GuestSegment
+	lineageTag: 4d521b75-0f8e-44d5-9dd4-fe452b344af1
+
+	column GuestSegment
+		dataType: string
+		isKey
+		lineageTag: b4693019-e5ce-4f7d-9a2a-01204a4a8c30
+		summarizeBy: none
+		sourceColumn: GuestSegment
+
+	partition Dim_GuestSegment = m
+		mode: import
+		source =
+				// ponytail: 5 giá trị cố định theo README; nếu nguồn thêm nhóm mới thì bổ sung ở đây (test orphan sẽ báo)
+				#table(type table [GuestSegment = text], {{"Couple"}, {"Family"}, {"Business"}, {"Friends & Group"}, {"Solo Leisure"}})
+

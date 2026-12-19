@@ -1,0 +1,46 @@
+/// Quốc tịch khách. Grain: 1 dòng = 1 quốc gia (16 dòng).
+table Dim_Country
+	lineageTag: 8a9b8f37-50e2-47cc-aedb-c7cdb7fb4c6e
+
+	/// ISO 2 ký tự
+	column CountryCode
+		dataType: string
+		isHidden
+		lineageTag: add1e3ac-d95e-4b3a-8f34-c51ddb238d67
+		summarizeBy: none
+		sourceColumn: CountryCode
+
+	column CountryName
+		dataType: string
+		lineageTag: dc2e5437-575e-475c-a502-a2f2bd194602
+		dataCategory: Country
+		isDefaultLabel
+		summarizeBy: none
+		sourceColumn: CountryName
+
+	column Region
+		dataType: string
+		lineageTag: 45d7cd21-6b0c-4a2f-bfed-1c9a915fb74c
+		summarizeBy: none
+		sourceColumn: Region
+
+	hierarchy Geography
+		lineageTag: e43a572b-2409-41a0-8fe9-e4648ee3b193
+
+		level Region
+			lineageTag: d1a96941-de15-4406-aef4-ab9a607861a9
+			column: Region
+
+		level CountryName
+			lineageTag: d5b531f0-04bc-480f-bcbb-55d56010fa9f
+			column: CountryName
+
+	partition Dim_Country = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "Dim_Country.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"CountryCode", type text}, {"CountryName", type text}, {"Region", type text}}, "en-US")
+				in
+				    Typed
+

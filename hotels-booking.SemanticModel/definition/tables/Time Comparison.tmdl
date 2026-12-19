@@ -1,0 +1,113 @@
+table 'Time Comparison'
+	lineageTag: bb70dc76-77e2-409b-b0a7-44ddf8a4f4e3
+
+	/// So sánh thời gian cho mọi measure. PY chỉ lấy ngày có thực tế (IsActualPeriod = 1) để T1–T11/2026 so với T1–T11/2025.
+	calculationGroup
+		precedence: 10
+
+		calculationItem Current = SELECTEDMEASURE ()
+
+		calculationItem PY =
+				CALCULATE (
+				    SELECTEDMEASURE (),
+				    CALCULATETABLE (
+				        DATEADD ( 'Dim_Date'[Date], -1, YEAR ),
+				        'Dim_Date'[IsActualPeriod] = 1
+				    )
+				)
+
+		/// Chênh lệch tuyệt đối; dùng cho các tỷ lệ (điểm %).
+		calculationItem 'YoY Δ' =
+				VAR _current = SELECTEDMEASURE ()
+				VAR _previous =
+				    CALCULATE (
+				        SELECTEDMEASURE (),
+				        CALCULATETABLE (
+				            DATEADD ( 'Dim_Date'[Date], -1, YEAR ),
+				            'Dim_Date'[IsActualPeriod] = 1
+				        )
+				    )
+				RETURN
+				    IF (
+				        NOT ISBLANK ( _current ) && NOT ISBLANK ( _previous ),
+				        _current - _previous
+				    )
+
+		calculationItem 'YoY %' =
+				VAR _current = SELECTEDMEASURE ()
+				VAR _previous =
+				    CALCULATE (
+				        SELECTEDMEASURE (),
+				        CALCULATETABLE (
+				            DATEADD ( 'Dim_Date'[Date], -1, YEAR ),
+				            'Dim_Date'[IsActualPeriod] = 1
+				        )
+				    )
+				RETURN
+				    IF (
+				        NOT ISBLANK ( _current ),
+				        DIVIDE ( _current - _previous, _previous )
+				    )
+
+			formatStringDefinition = "0.0%"
+
+		calculationItem PM = CALCULATE ( SELECTEDMEASURE (), DATEADD ( 'Dim_Date'[Date], -1, MONTH ) )
+
+		calculationItem 'MoM %' =
+				VAR _current = SELECTEDMEASURE ()
+				VAR _previous =
+				    CALCULATE ( SELECTEDMEASURE (), DATEADD ( 'Dim_Date'[Date], -1, MONTH ) )
+				RETURN
+				    IF (
+				        NOT ISBLANK ( _current ),
+				        DIVIDE ( _current - _previous, _previous )
+				    )
+
+			formatStringDefinition = "0.0%"
+
+		calculationItem YTD = CALCULATE ( SELECTEDMEASURE (), DATESYTD ( 'Dim_Date'[Date] ) )
+
+		calculationItem 'YTD PY' =
+				CALCULATE (
+				    SELECTEDMEASURE (),
+				    CALCULATETABLE (
+				        DATEADD ( DATESYTD ( 'Dim_Date'[Date] ), -1, YEAR ),
+				        'Dim_Date'[IsActualPeriod] = 1
+				    )
+				)
+
+		calculationItem 'YTD YoY %' =
+				VAR _current =
+				    CALCULATE ( SELECTEDMEASURE (), DATESYTD ( 'Dim_Date'[Date] ) )
+				VAR _previous =
+				    CALCULATE (
+				        SELECTEDMEASURE (),
+				        CALCULATETABLE (
+				            DATEADD ( DATESYTD ( 'Dim_Date'[Date] ), -1, YEAR ),
+				            'Dim_Date'[IsActualPeriod] = 1
+				        )
+				    )
+				RETURN
+				    IF (
+				        NOT ISBLANK ( _current ),
+				        DIVIDE ( _current - _previous, _previous )
+				    )
+
+			formatStringDefinition = "0.0%"
+
+	column Comparison
+		dataType: string
+		lineageTag: 517c6586-7f28-41ee-aa95-5b67f9cd45eb
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+	column Ordinal
+		dataType: int64
+		isHidden
+		lineageTag: 7a225aba-767d-4d18-bc18-076e01662aed
+		summarizeBy: none
+		sourceColumn: Ordinal
+
+	partition 'Partition_Time Comparison' = calculationGroup
+

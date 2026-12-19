@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "hotels-booking"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9d3af5d5-86f3-4ca5-b1cf-5ad2c499d7bc"
+  }
+}

@@ -1,0 +1,7 @@
+HotelID,HotelName,HotelType,City,Country,CountryCode,Latitude,Longitude,TotalRooms,Brand,OpenDate
+H01,Saola Resort Da Nang,Resort,Da Nang,Vietnam,VN,16.0471,108.2503,40,Saola Hotels & Resorts,2018-06-01
+H02,Saola City Hanoi,City,Hanoi,Vietnam,VN,21.0285,105.8542,50,Saola Hotels & Resorts,2016-03-15
+H03,Saola Resort Phuket,Resort,Phuket,Thailand,TH,7.8804,98.3923,45,Saola Hotels & Resorts,2017-11-01
+H04,Saola City Bangkok,City,Bangkok,Thailand,TH,13.7563,100.5018,60,Saola Hotels & Resorts,2015-09-01
+H05,Saola Resort Bali,Resort,Bali,Indonesia,ID,-8.718,115.1686,32,Saola Hotels & Resorts,2019-04-20
+H06,Saola City Singapore,City,Singapore,Singapore,SG,1.2903,103.852,48,Saola Hotels & Resorts,2017-02-10

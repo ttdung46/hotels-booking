@@ -1,0 +1,802 @@
+/// Bảng chứa toàn bộ measure của model.
+table _Measures
+	lineageTag: 12040e16-af6a-46b1-8aa4-572f995dca56
+
+	/// Doanh thu tiền phòng (USD) theo stay date, chỉ booking Checked-Out.
+	measure 'Room Revenue' = SUM ( 'Fact_RoomNight'[RoomRevenue] )
+		formatString: $#,0
+		displayFolder: Revenue
+		lineageTag: 31409a77-df6f-45af-bc63-40b1a5978965
+
+	/// Hoa hồng trả cho kênh (USD) theo stay date.
+	measure 'Commission Cost' = SUM ( 'Fact_RoomNight'[CommissionAmount] )
+		formatString: $#,0
+		displayFolder: Revenue
+		lineageTag: 28cec8a0-2bd3-4999-b122-8102fcdfe3e2
+
+	/// Doanh thu tiền phòng sau hoa hồng (USD) theo stay date.
+	measure 'Net Room Revenue' = SUM ( 'Fact_RoomNight'[NetRoomRevenue] )
+		formatString: $#,0
+		displayFolder: Revenue
+		lineageTag: e69bcd24-2b80-405e-8ae0-e8b7d478f013
+
+	/// Hoa hồng / Room Revenue. Tỷ lệ thực tế, khác Dim_Channel[CommissionRate] (tỷ lệ chuẩn).
+	measure 'Commission %' = DIVIDE ( [Commission Cost], [Room Revenue] )
+		formatString: 0.0%
+		displayFolder: Revenue
+		lineageTag: fbc517f9-1618-46a0-a62a-392c1e72130a
+
+	/// Số đêm phòng đã bán (đã ở) theo stay date.
+	measure 'Room Nights Sold' = COUNTROWS ( 'Fact_RoomNight' )
+		formatString: #,0
+		displayFolder: Revenue
+		lineageTag: 4b752193-f008-4277-80e3-c77117df8554
+
+	/// Đêm phòng có thể bán (phòng × ngày). Chỉ lọc theo Date và Hotel.
+	measure 'Rooms Available' = SUM ( 'Fact_RoomInventory'[RoomsAvailable] )
+		formatString: #,0
+		displayFolder: Revenue
+		lineageTag: 25c38ae8-7226-43b3-837b-8a63a5dbf23c
+
+	/// Room Nights Sold / Rooms Available. Chỉ có nghĩa khi cắt theo Date và Hotel; không dùng với kênh, loại phòng, quốc gia.
+	measure 'Occupancy %' = DIVIDE ( [Room Nights Sold], [Rooms Available] )
+		formatString: 0.0%
+		displayFolder: Revenue
+		lineageTag: d7ac36c2-d674-4b3c-8ae6-1ce004a1244a
+
+	/// Average Daily Rate = Room Revenue / Room Nights Sold.
+	measure ADR = DIVIDE ( [Room Revenue], [Room Nights Sold] )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: f5d0f048-0259-4d30-bc01-77efd00974ed
+
+	/// Net Room Revenue / Room Nights Sold.
+	measure 'Net ADR' = DIVIDE ( [Net Room Revenue], [Room Nights Sold] )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: ec4fd658-c231-4c52-8c09-581874194afd
+
+	/// Revenue per Available Room = Room Revenue / Rooms Available. Chỉ cắt theo Date và Hotel.
+	measure RevPAR = DIVIDE ( [Room Revenue], [Rooms Available] )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: a67c72da-22d5-4edc-b4d5-086b689ec721
+
+	/// Net Room Revenue / Rooms Available. Chỉ cắt theo Date và Hotel.
+	measure 'Net RevPAR' = DIVIDE ( [Net Room Revenue], [Rooms Available] )
+		formatString: $#,0.00
+		displayFolder: Revenue
+		lineageTag: c92e331d-8197-4355-9c05-22b6539b2d6f
+
+	/// Tỷ trọng đêm phòng của quốc tịch đang chọn trên tổng mọi quốc tịch.
+	measure 'Room Night Share' =
+			DIVIDE (
+			    [Room Nights Sold],
+			    CALCULATE ( [Room Nights Sold], REMOVEFILTERS ( 'Dim_Country' ) )
+			)
+		formatString: 0.0%
+		displayFolder: Revenue
+		lineageTag: dc80e56c-565a-4e17-a8ef-e486fb5e66fa
+
+	/// Tỷ trọng đêm phòng của khách châu Âu.
+	measure 'Europe Share of Room Nights' =
+			DIVIDE (
+			    CALCULATE ( [Room Nights Sold], KEEPFILTERS ( 'Dim_Country'[Region] = "Europe" ) ),
+			    CALCULATE ( [Room Nights Sold], REMOVEFILTERS ( 'Dim_Country' ) )
+			)
+		formatString: 0.0%
+		displayFolder: Revenue
+		lineageTag: ca0428df-f144-4eea-8db8-f0fc75b144d2
+
+	/// Số booking (mọi trạng thái) theo arrival date.
+	measure Bookings = COUNTROWS ( 'Fact_Booking' )
+		formatString: #,0
+		displayFolder: Bookings
+		lineageTag: df41020a-0b62-4ee4-97c1-0048d09956cd
+
+	/// Số booking bị hủy, theo arrival date.
+	measure 'Canceled Bookings' = CALCULATE ( [Bookings], KEEPFILTERS ( 'Fact_Booking'[Status] = "Canceled" ) )
+		formatString: #,0
+		displayFolder: Bookings
+		lineageTag: f502b089-1304-4808-a02e-d6b198c605b5
+
+	/// Booking hủy / tổng booking, theo arrival date.
+	measure 'Cancellation Rate' = DIVIDE ( [Canceled Bookings], [Bookings] )
+		formatString: 0.0%
+		displayFolder: Bookings
+		lineageTag: c92c5115-a100-4363-bb2b-02e61f0f3d06
+
+	/// Booking no-show / tổng booking, theo arrival date.
+	measure 'No-Show Rate' =
+			DIVIDE (
+			    CALCULATE ( [Bookings], KEEPFILTERS ( 'Fact_Booking'[Status] = "No-Show" ) ),
+			    [Bookings]
+			)
+		formatString: 0.0%
+		displayFolder: Bookings
+		lineageTag: 5b67f18f-19d9-4ff3-b0b9-cd5e12c0f3b3
+
+	/// Giá trị tiền phòng lúc đặt của các booking bị hủy (USD).
+	measure 'Revenue Lost to Cancellations' =
+			CALCULATE (
+			    SUM ( 'Fact_Booking'[BookedRoomRevenue] ),
+			    KEEPFILTERS ( 'Fact_Booking'[Status] = "Canceled" )
+			)
+		formatString: $#,0
+		displayFolder: Bookings
+		lineageTag: 83cafe5d-0424-4db3-8d53-498b94c5e67e
+
+	/// Số ngày trung bình từ ngày đặt đến ngày nhận phòng, mọi booking.
+	measure 'Avg Lead Time' = AVERAGE ( 'Fact_Booking'[LeadTime] )
+		formatString: 0 "days"
+		displayFolder: Bookings
+		lineageTag: b66daead-e1e6-4732-ae19-60f9350426ba
+
+	/// Tỷ trọng booking của kênh đang chọn trên tổng mọi kênh.
+	measure 'Booking Share' =
+			DIVIDE (
+			    [Bookings],
+			    CALCULATE ( [Bookings], REMOVEFILTERS ( 'Dim_Channel' ) )
+			)
+		formatString: 0.0%
+		displayFolder: Bookings
+		lineageTag: 83e54b0f-9dc4-408c-8459-44a6a53f9e37
+
+	/// Tỷ trọng booking qua nhóm kênh Direct.
+	measure 'Direct Booking Share' =
+			DIVIDE (
+			    CALCULATE ( [Bookings], KEEPFILTERS ( 'Dim_Channel'[ChannelGroup] = "Direct" ) ),
+			    CALCULATE ( [Bookings], REMOVEFILTERS ( 'Dim_Channel' ) )
+			)
+		formatString: 0.0%
+		displayFolder: Bookings
+		lineageTag: 2f768b45-8530-420b-81c5-8b7273a90bd5
+
+	/// Số booking theo ngày đặt (quan hệ inactive).
+	measure 'Bookings by Booking Date' =
+			CALCULATE (
+			    [Bookings],
+			    USERELATIONSHIP ( 'Fact_Booking'[BookingDate], 'Dim_Date'[Date] )
+			)
+		formatString: #,0
+		displayFolder: Bookings
+		lineageTag: 52aeff38-00dd-4475-a548-bd5e62faaca6
+
+	/// Số booking hủy theo ngày hủy (quan hệ inactive).
+	measure 'Cancellations by Cancel Date' =
+			CALCULATE (
+			    [Canceled Bookings],
+			    USERELATIONSHIP ( 'Fact_Booking'[CancellationDate], 'Dim_Date'[Date] )
+			)
+		formatString: #,0
+		displayFolder: Bookings
+		lineageTag: ee3b097a-7c7c-4046-b440-56d052e709f7
+
+	/// Số booking Checked-Out, theo arrival date.
+	measure 'Completed Stays' = CALCULATE ( [Bookings], KEEPFILTERS ( 'Fact_Booking'[Status] = "Checked-Out" ) )
+		formatString: #,0
+		displayFolder: Guests
+		lineageTag: 296453a0-e2e8-46a2-a770-31d49524b655
+
+	/// Số khách khác nhau có lưu trú hoàn tất.
+	measure 'Unique Guests' =
+			CALCULATE (
+			    DISTINCTCOUNT ( 'Fact_Booking'[GuestID] ),
+			    KEEPFILTERS ( 'Fact_Booking'[Status] = "Checked-Out" )
+			)
+		formatString: #,0
+		displayFolder: Guests
+		lineageTag: 5613609f-c906-44a3-96a2-ed6c57a65f18
+
+	/// Tỷ lệ lượt ở của khách quay lại trên Completed Stays.
+	measure 'Repeat Guest %' =
+			DIVIDE (
+			    CALCULATE ( [Completed Stays], KEEPFILTERS ( 'Fact_Booking'[IsRepeatGuest] = 1 ) ),
+			    [Completed Stays]
+			)
+		formatString: 0.0%
+		displayFolder: Guests
+		lineageTag: b3d8194b-fdde-4668-af6e-00fe44130a52
+
+	/// Số đêm trung bình mỗi lượt ở hoàn tất.
+	measure 'Avg Length of Stay' =
+			CALCULATE (
+			    AVERAGE ( 'Fact_Booking'[Nights] ),
+			    KEEPFILTERS ( 'Fact_Booking'[Status] = "Checked-Out" )
+			)
+		formatString: 0.00
+		displayFolder: Guests
+		lineageTag: 172efb0a-7151-41e5-8ebe-49cbac9b76cb
+
+	/// Chi tiêu ngoài tiền phòng (USD), theo arrival date.
+	measure 'Ancillary Revenue' = SUM ( 'Fact_Booking'[AncillarySpend] )
+		formatString: $#,0
+		displayFolder: Guests
+		lineageTag: 4c14633f-270b-4d5b-a19a-28b89dc78261
+
+	/// Ancillary Revenue / số đêm của các lượt ở hoàn tất.
+	measure 'Ancillary per Night' =
+			DIVIDE (
+			    [Ancillary Revenue],
+			    CALCULATE ( SUM ( 'Fact_Booking'[Nights] ), KEEPFILTERS ( 'Fact_Booking'[Status] = "Checked-Out" ) )
+			)
+		formatString: $#,0.00
+		displayFolder: Guests
+		lineageTag: 7219e4db-4ab7-49bb-9e0d-6dba3f658af3
+
+	/// Tiền phòng + chi tiêu ngoài phòng (USD), theo arrival date. Lệch nhẹ so với [Room Revenue] (theo stay date).
+	measure 'Guest Spend' = SUM ( 'Fact_Booking'[RoomRevenue] ) + SUM ( 'Fact_Booking'[AncillarySpend] )
+		formatString: $#,0
+		displayFolder: Guests
+		lineageTag: 995fb1aa-0c37-46c3-8b5b-c7124cf12c4e
+
+	/// Guest Spend / Completed Stays.
+	measure 'Spend per Stay' = DIVIDE ( [Guest Spend], [Completed Stays] )
+		formatString: $#,0
+		displayFolder: Guests
+		lineageTag: 4814b8d2-f69b-4fbf-9a9c-9a5796441f98
+
+	/// Điểm đánh giá trung bình (1–10), chỉ tính booking có đánh giá.
+	measure 'Avg Review Score' = AVERAGE ( 'Fact_Booking'[ReviewScore] )
+		formatString: 0.0
+		displayFolder: Guests
+		lineageTag: 84aeb40a-5d95-401b-83e9-d0a7d07745f7
+
+	/// Số đánh giá / Completed Stays.
+	measure 'Review Response Rate' = DIVIDE ( COUNT ( 'Fact_Booking'[ReviewScore] ), [Completed Stays] )
+		formatString: 0.0%
+		displayFolder: Guests
+		lineageTag: 8ea79d17-3215-4328-98da-31fdf28204ae
+
+	/// Tỷ trọng lượt ở của Guest Group đang chọn.
+	measure 'Share of Stays' =
+			DIVIDE (
+			    [Completed Stays],
+			    CALCULATE ( [Completed Stays], REMOVEFILTERS ( 'Fact_Booking'[Guest Group] ) )
+			)
+		formatString: 0.0%
+		displayFolder: Guests
+		lineageTag: be734965-e122-4d3a-902d-d2f73c7e9c52
+
+	/// Tỷ trọng Guest Spend của Guest Group đang chọn.
+	measure 'Share of Spend' =
+			DIVIDE (
+			    [Guest Spend],
+			    CALCULATE ( [Guest Spend], REMOVEFILTERS ( 'Fact_Booking'[Guest Group] ) )
+			)
+		formatString: 0.0%
+		displayFolder: Guests
+		lineageTag: b0558b36-c370-4691-af95-84fca6ef37a8
+
+	/// Lead time trung bình của các lượt ở hoàn tất.
+	measure 'Avg Lead Time (Stays)' =
+			CALCULATE (
+			    AVERAGE ( 'Fact_Booking'[LeadTime] ),
+			    KEEPFILTERS ( 'Fact_Booking'[Status] = "Checked-Out" )
+			)
+		formatString: #,0.0
+		displayFolder: Guests
+		lineageTag: 04f5d58d-a0e4-4cd3-ae5f-abdc9622b67f
+
+	/// Doanh thu tiền phòng kế hoạch (USD). Grain tháng × khách sạn × kênh.
+	measure 'Plan Room Revenue' = SUM ( 'Fact_Plan'[PlanRoomRevenue] )
+		formatString: $#,0
+		displayFolder: Plan
+		lineageTag: 04de4efe-11a6-4cca-83d6-2812e1ad651c
+
+	/// Doanh thu sau hoa hồng kế hoạch (USD).
+	measure 'Plan Net Room Revenue' = SUM ( 'Fact_Plan'[PlanNetRoomRevenue] )
+		formatString: $#,0
+		displayFolder: Plan
+		lineageTag: 0950ab0c-5c31-40c5-809f-b94dd662c16a
+
+	/// Đêm phòng kế hoạch.
+	measure 'Plan Room Nights' = SUM ( 'Fact_Plan'[PlanRoomNights] )
+		formatString: #,0
+		displayFolder: Plan
+		lineageTag: c2cbb575-2c92-40d5-bbe1-ac6a02805694
+
+	/// Chi phí hoa hồng kế hoạch (USD).
+	measure 'Plan Commission' = SUM ( 'Fact_Plan'[PlanCommission] )
+		formatString: $#,0
+		displayFolder: Plan
+		lineageTag: 90d30b31-0fbe-464c-90c7-7ef1d0ac2586
+
+	/// Chênh lệch Room Revenue so với kế hoạch, chỉ tính các tháng có thực tế.
+	measure 'Room Revenue vs Plan %' =
+			VAR _planToDate =
+			    CALCULATE ( [Plan Room Revenue], KEEPFILTERS ( 'Dim_Date'[IsActualPeriod] = 1 ) )
+			RETURN
+			    DIVIDE ( [Room Revenue] - _planToDate, _planToDate )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: Plan
+		lineageTag: 5d4b2fe2-6162-479d-a0d7-0b572ee31248
+
+	/// Chênh lệch Net Room Revenue so với kế hoạch, chỉ tính các tháng có thực tế.
+	measure 'Net Room Revenue vs Plan %' =
+			VAR _planToDate =
+			    CALCULATE ( [Plan Net Room Revenue], KEEPFILTERS ( 'Dim_Date'[IsActualPeriod] = 1 ) )
+			RETURN
+			    DIVIDE ( [Net Room Revenue] - _planToDate, _planToDate )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: Plan
+		lineageTag: f18f0fed-95b2-4d94-8014-1419fa5c154b
+
+	/// Chênh lệch Room Nights Sold so với kế hoạch, chỉ tính các tháng có thực tế.
+	measure 'Room Nights vs Plan %' =
+			VAR _planToDate =
+			    CALCULATE ( [Plan Room Nights], KEEPFILTERS ( 'Dim_Date'[IsActualPeriod] = 1 ) )
+			RETURN
+			    DIVIDE ( [Room Nights Sold] - _planToDate, _planToDate )
+		formatString: 0.0%
+		displayFolder: Plan
+		lineageTag: c474c7b8-dc8b-4951-96ed-1b1d1d1d9af2
+
+	/// Net Room Revenue so với cùng kỳ năm trước (%), cho thẻ KPI.
+	measure 'Net Room Revenue YoY %' = CALCULATE ( [Net Room Revenue], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: Labels
+		lineageTag: 0fdfd065-81f0-49f0-8e78-1f7a49859fa9
+
+	/// Occupancy so với cùng kỳ năm trước, chênh lệch điểm %.
+	measure 'Occupancy YoY Δ' = CALCULATE ( [Occupancy %], 'Time Comparison'[Comparison] = "YoY Δ" )
+		formatString: 0.0%
+		displayFolder: Labels
+		lineageTag: 957d1c5a-da50-4ffa-ac5a-2870a2d4aba9
+
+	/// Nhãn text ▲/▼ cho Net Room Revenue YoY %.
+	measure 'Net Room Revenue YoY Label' =
+			VAR _delta = [Net Room Revenue YoY %]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _delta ),
+			        IF ( _delta >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _delta ), "0.0%" )
+			    )
+		displayFolder: Labels
+		lineageTag: 1182f78d-8488-4163-9e65-0983adf02c1d
+
+	/// Nhãn text ▲/▼ cho Net Room Revenue vs Plan %.
+	measure 'Net Room Revenue vs Plan Label' =
+			VAR _delta = [Net Room Revenue vs Plan %]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _delta ),
+			        IF ( _delta >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _delta ), "0.0%" )
+			    )
+		displayFolder: Labels
+		lineageTag: 46e69631-c7a5-4ed4-978e-9fdaf8e1e283
+
+	/// Nhãn text ▲/▼ cho Occupancy YoY, đơn vị điểm %.
+	measure 'Occupancy YoY Label' =
+			VAR _delta = [Occupancy YoY Δ]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _delta ),
+			        IF ( _delta >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _delta ) * 100, "0.0" ) & " pts"
+			    )
+		displayFolder: Labels
+		lineageTag: bcfc79e1-0f24-4a73-b8e2-d3985fe27778
+
+	/// Ngày chốt dữ liệu (stay date lớn nhất).
+	measure 'Data As Of Label' =
+			"Data as of "
+			    & FORMAT ( CALCULATE ( MAX ( 'Fact_RoomNight'[StayDate] ), REMOVEFILTERS () ), "d mmm yyyy" )
+		displayFolder: Labels
+		lineageTag: 9f411aa0-18ec-4af4-8644-b14a83c34c8e
+
+	/// Net Room Revenue cùng kỳ năm trước (chỉ ngày có thực tế).
+	measure 'Net Room Revenue PY' = CALCULATE ( [Net Room Revenue], 'Time Comparison'[Comparison] = "PY" )
+		formatString: $#,0
+		displayFolder: KPI Context
+		lineageTag: bcce883d-20af-4d2a-9c26-d62150b23831
+
+	/// Room Revenue so với cùng kỳ năm trước (%).
+	measure 'Room Revenue YoY %' = CALCULATE ( [Room Revenue], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: 4aee38cb-21fb-49ae-9c38-2e1190f672fe
+
+	/// Occupancy cùng kỳ năm trước.
+	measure 'Occupancy PY' = CALCULATE ( [Occupancy %], 'Time Comparison'[Comparison] = "PY" )
+		formatString: 0.0%
+		displayFolder: KPI Context
+		lineageTag: 43bbebd7-16f0-40c1-9086-5dfcff00d9f4
+
+	/// Chênh lệch Occupancy so với cùng kỳ, đơn vị điểm %.
+	measure 'Occupancy YoY pts' = [Occupancy YoY Δ] * 100
+		formatString: ▲ 0.0 pts;▼ 0.0 pts;0.0 pts
+		displayFolder: KPI Context
+		lineageTag: edfa4e71-09e3-4b97-b392-1acda7c43277
+
+	/// ADR so với cùng kỳ năm trước (%).
+	measure 'ADR YoY %' = CALCULATE ( [ADR], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: 5978b467-c423-4c08-a634-dcb50a1cd4fa
+
+	/// ADR cùng kỳ năm trước.
+	measure 'ADR PY' = CALCULATE ( [ADR], 'Time Comparison'[Comparison] = "PY" )
+		formatString: $#,0.0
+		displayFolder: KPI Context
+		lineageTag: 4f5037a3-2ec4-4e70-a41a-d7bd80ebf6ef
+
+	/// RevPAR so với cùng kỳ năm trước (%).
+	measure 'RevPAR YoY %' = CALCULATE ( [RevPAR], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: 33514d94-2a3f-4809-b768-5d0dc727398c
+
+	/// RevPAR cùng kỳ năm trước.
+	measure 'RevPAR PY' = CALCULATE ( [RevPAR], 'Time Comparison'[Comparison] = "PY" )
+		formatString: $#,0.0
+		displayFolder: KPI Context
+		lineageTag: b7e862d5-13d1-46af-a1b5-51b9d2dcbd40
+
+	/// Bookings so với cùng kỳ năm trước (%).
+	measure 'Bookings YoY %' = CALCULATE ( [Bookings], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: bbb144a2-b69f-409d-a067-4f5e522b0de1
+
+	/// Cancellation Rate cùng kỳ năm trước.
+	measure 'Cancellation Rate PY' = CALCULATE ( [Cancellation Rate], 'Time Comparison'[Comparison] = "PY" )
+		formatString: 0.0%
+		displayFolder: KPI Context
+		lineageTag: 5e110c0b-afd8-463f-b17d-e0e89e0a645b
+
+	/// Chênh lệch Cancellation Rate so với cùng kỳ, điểm %.
+	measure 'Cancellation Rate YoY pts' = CALCULATE ( [Cancellation Rate], 'Time Comparison'[Comparison] = "YoY Δ" ) * 100
+		formatString: ▲ 0.0 pts;▼ 0.0 pts;0.0 pts
+		displayFolder: KPI Context
+		lineageTag: 0a2fa88a-474a-41ac-a818-ff5b0bac4967
+
+	/// Revenue Lost to Cancellations so với cùng kỳ (%).
+	measure 'Revenue Lost YoY %' = CALCULATE ( [Revenue Lost to Cancellations], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: f1759f75-d602-4261-8b97-112320f67fcc
+
+	/// Revenue Lost to Cancellations cùng kỳ năm trước.
+	measure 'Revenue Lost PY' = CALCULATE ( [Revenue Lost to Cancellations], 'Time Comparison'[Comparison] = "PY" )
+		formatString: $#,0
+		displayFolder: KPI Context
+		lineageTag: abde31ec-e495-44ad-aa48-0f2f7eeeab20
+
+	/// Commission Cost so với cùng kỳ (%).
+	measure 'Commission Cost YoY %' = CALCULATE ( [Commission Cost], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: 51511b5e-f867-4196-990e-837f04c9ffda
+
+	/// Direct Booking Share cùng kỳ năm trước.
+	measure 'Direct Booking Share PY' = CALCULATE ( [Direct Booking Share], 'Time Comparison'[Comparison] = "PY" )
+		formatString: 0.0%
+		displayFolder: KPI Context
+		lineageTag: cbda631e-d0b2-4f9c-9d5d-f7b338bbfeaa
+
+	/// Chênh lệch Direct Booking Share so với cùng kỳ, điểm %.
+	measure 'Direct Booking Share YoY pts' = CALCULATE ( [Direct Booking Share], 'Time Comparison'[Comparison] = "YoY Δ" ) * 100
+		formatString: ▲ 0.0 pts;▼ 0.0 pts;0.0 pts
+		displayFolder: KPI Context
+		lineageTag: 41562fc6-b161-43fb-ad84-c42ebaa2f0cd
+
+	/// Avg Lead Time cùng kỳ năm trước (ngày).
+	measure 'Avg Lead Time PY' = CALCULATE ( [Avg Lead Time], 'Time Comparison'[Comparison] = "PY" )
+		formatString: 0 "days"
+		displayFolder: KPI Context
+		lineageTag: 35e100c0-a05b-4d71-ad66-f41243520d3a
+
+	/// Chênh lệch Avg Lead Time so với cùng kỳ (ngày).
+	measure 'Avg Lead Time YoY days' = CALCULATE ( [Avg Lead Time], 'Time Comparison'[Comparison] = "YoY Δ" )
+		formatString: ▲ 0 days;▼ 0 days;0 days
+		displayFolder: KPI Context
+		lineageTag: db5334c5-8dcd-4015-84bd-25d9413293e0
+
+	/// Completed Stays so với cùng kỳ (%).
+	measure 'Completed Stays YoY %' = CALCULATE ( [Completed Stays], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: f10453e1-c48b-4e5c-9eed-d5b19a6ca9bc
+
+	/// Repeat Guest % cùng kỳ năm trước.
+	measure 'Repeat Guest PY' = CALCULATE ( [Repeat Guest %], 'Time Comparison'[Comparison] = "PY" )
+		formatString: 0.0%
+		displayFolder: KPI Context
+		lineageTag: 6b630030-7b8c-476a-964b-cdeec25047ee
+
+	/// Chênh lệch Repeat Guest % so với cùng kỳ, điểm %.
+	measure 'Repeat Guest YoY pts' = CALCULATE ( [Repeat Guest %], 'Time Comparison'[Comparison] = "YoY Δ" ) * 100
+		formatString: ▲ 0.0 pts;▼ 0.0 pts;0.0 pts
+		displayFolder: KPI Context
+		lineageTag: c922636a-23e9-4ac5-818e-5b51091cdabb
+
+	/// Avg Length of Stay cùng kỳ năm trước.
+	measure 'Avg Length of Stay PY' = CALCULATE ( [Avg Length of Stay], 'Time Comparison'[Comparison] = "PY" )
+		formatString: 0.00
+		displayFolder: KPI Context
+		lineageTag: cf520c3b-8563-40c9-815f-ea9388c3d6e3
+
+	/// Avg Length of Stay so với cùng kỳ (%).
+	measure 'Avg Length of Stay YoY %' = CALCULATE ( [Avg Length of Stay], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: 792e518f-7ffb-4b8b-81e8-255b4bd795e8
+
+	/// Spend per Stay so với cùng kỳ (%).
+	measure 'Spend per Stay YoY %' = CALCULATE ( [Spend per Stay], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: b6666fe0-e117-4cfa-bd9c-8eec6f495a62
+
+	/// Ancillary Revenue so với cùng kỳ (%).
+	measure 'Ancillary Revenue YoY %' = CALCULATE ( [Ancillary Revenue], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: d689ab20-b6b4-4575-ba39-43b3b2656178
+
+	/// Avg Review Score cùng kỳ năm trước.
+	measure 'Avg Review Score PY' = CALCULATE ( [Avg Review Score], 'Time Comparison'[Comparison] = "PY" )
+		formatString: 0.00
+		displayFolder: KPI Context
+		lineageTag: 1477dacd-970d-4b35-b658-7ee7e560e101
+
+	/// Europe Share of Room Nights cùng kỳ năm trước.
+	measure 'Europe Share of Room Nights PY' = CALCULATE ( [Europe Share of Room Nights], 'Time Comparison'[Comparison] = "PY" )
+		formatString: 0.0%
+		displayFolder: KPI Context
+		lineageTag: af41849e-7dd4-4864-86c4-5eb293d0df09
+
+	/// Room Nights Sold so với cùng kỳ (%). Cột vs PY trong Top source markets.
+	measure 'Room Nights Sold YoY %' = CALCULATE ( [Room Nights Sold], 'Time Comparison'[Comparison] = "YoY %" )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: KPI Context
+		lineageTag: 3852c81d-1cbf-4a64-8e38-14184b21d762
+
+	/// Trả 0.6 cho tháng có ngày nghỉ đông châu Âu; dùng làm cột nền tô kỳ nghỉ trên biểu đồ khách châu Âu.
+	measure 'EU Winter Holiday Band' = IF ( MAX ( 'Dim_Date'[EUWinterHoliday] ) = 1, 0.6 )
+		formatString: 0%
+		displayFolder: KPI Context
+		lineageTag: 634c4416-2b28-4010-a681-36318fd4aa3a
+
+	/// Năm đang chọn trên slicer; mặc định là năm thực tế mới nhất.
+	measure 'Report Year' = SELECTEDVALUE ( 'Dim_Date'[Year], CALCULATE ( MAX ( 'Dim_Date'[Year] ), 'Dim_Date'[IsActualPeriod] = 1, REMOVEFILTERS ( 'Dim_Date' ) ) )
+		formatString: 0
+		isHidden
+		displayFolder: Labels
+		lineageTag: 468cbb8a-c2a3-45d8-a719-0ffbc330107d
+
+	/// Khoảng tháng có thực tế của năm đang chọn, ví dụ "Jan–Nov 2026".
+	measure 'Report Period Label' =
+			VAR y = [Report Year]
+			VAR m = CALCULATE ( MAX ( 'Dim_Date'[MonthNo] ), 'Dim_Date'[IsActualPeriod] = 1, REMOVEFILTERS ( 'Dim_Date' ), 'Dim_Date'[Year] = y )
+			RETURN "Jan–" & FORMAT ( DATE ( y, m, 1 ), "mmm" ) & " " & y
+		isHidden
+		displayFolder: Labels
+		lineageTag: 88e6a692-3934-4ee7-9581-5dca05a0f42d
+
+	/// Phụ đề trang Executive Overview, đổi theo slicer Year.
+	measure 'Subtitle Executive' =
+			VAR y = [Report Year]
+			VAR full = RIGHT ( [Report Period Label], 8 ) = "Dec " & y
+			RETURN IF ( full, "Full year " & y, "Year to date, " & [Report Period Label] ) & ", compared with " & ( y - 1 ) & " and plan"
+		displayFolder: Labels
+		lineageTag: a64aa492-3108-4557-b771-42a3bac22d55
+
+	/// Phụ đề trang Channels & Cancellations, đổi theo slicer Year.
+	measure 'Subtitle Channels' = "Bookings by arrival date, " & [Report Period Label] & ", compared with " & ( [Report Year] - 1 )
+		displayFolder: Labels
+		lineageTag: 8d5a92cd-43c1-4b36-9448-db42e305d48c
+
+	/// Phụ đề trang Guest Insights, đổi theo slicer Year.
+	measure 'Subtitle Guests' = "Completed stays, " & [Report Period Label] & ", compared with " & ( [Report Year] - 1 )
+		displayFolder: Labels
+		lineageTag: 71a6717e-4849-4137-82a9-628af2dc90b3
+
+	/// Phụ đề biểu đồ Net Room Revenue by month, đổi theo slicer Year.
+	measure 'Subtitle Revenue Trend' = [Report Year] & " vs " & ( [Report Year] - 1 ) & ", with plan (dashed)"
+		displayFolder: Labels
+		lineageTag: 6c7d1fd2-24b2-44d8-a2f5-fe20b901c544
+
+	measure 'Insight Executive 2023 Headline' = "Net revenue $12.0M, 1.7% below plan."
+		displayFolder: Insights\Executive
+		lineageTag: 950713b5-69f4-43fa-9a63-301dd0529eed
+
+	measure 'Insight Executive 2023 Body' = "All six hotels missed plan by 1–3%. Occupancy was only 56%, so the gap came from volume, not price. Singapore and Phuket together brought in 43% of net revenue."
+		displayFolder: Insights\Executive
+		lineageTag: b191fe00-39e8-45e2-b7de-b33576e57269
+
+	measure 'Insight Executive 2024 Headline' = "Net revenue up 13.4%, 5.9% above plan."
+		displayFolder: Insights\Executive
+		lineageTag: b7e0dba4-d960-4849-8974-273cc6b4d075
+
+	measure 'Insight Executive 2024 Body' = "Every hotel grew by at least 11% and beat its plan. Occupancy rose 4.5 pts and ADR 5.2%, so growth came from both volume and price."
+		displayFolder: Insights\Executive
+		lineageTag: 55f25e97-0786-4e6a-aecf-d790c4d6aad9
+
+	measure 'Insight Executive 2025 Headline' = "Net revenue up 8.5%, but growth is slowing."
+		displayFolder: Insights\Executive
+		lineageTag: 4174d238-203a-48b4-b43b-5b59f80aca8f
+
+	measure 'Insight Executive 2025 Body' = "Da Nang (+11.8%) and Hanoi (+10.6%) led, while Phuket missed plan. Commission cost rose 14.5%, faster than room revenue (+9.0%), as the OTA share of bookings climbed to 38%."
+		displayFolder: Insights\Executive
+		lineageTag: b41bd6d8-5739-487f-a29a-560216df6310
+
+	measure 'Insight Executive 2026 Headline' = "Bookings up 22%, net revenue up only 3.5%."
+		displayFolder: Insights\Executive
+		lineageTag: 4802f5d1-688b-46e0-9220-68bed73893bd
+
+	measure 'Insight Executive 2026 Body' = "The OTA share jumped from 38% to 56%. OTA bookings cancel more, sell at lower rates and pay higher commission: room revenue beats plan by 1.6%, net revenue misses it by 1.8%."
+		displayFolder: Insights\Executive
+		lineageTag: da879018-c8d2-416f-8f1a-2316885f72e1
+
+	measure 'Insight Channels 2023 Headline' = "3 in 10 OTA bookings cancel."
+		displayFolder: Insights\Channels
+		lineageTag: 0c23d11b-1306-467b-bdeb-564de1f89441
+
+	measure 'Insight Channels 2023 Body' = "OTA brings 32% of bookings and cancels at 29.8%, against 8.8% for direct. After commission, an OTA room night earns $205, $36 less than a direct one."
+		displayFolder: Insights\Channels
+		lineageTag: f3c287c3-8c86-45e4-8d02-4b527a48cb8e
+
+	measure 'Insight Channels 2024 Headline' = "OTA pulls ahead: 35% of bookings vs 29% direct."
+		displayFolder: Insights\Channels
+		lineageTag: 77322b1c-69f5-4cf6-a391-04dc3e013fce
+
+	measure 'Insight Channels 2024 Body' = "Revenue lost to cancellations rose 17% to $3.27M. After commission, an OTA room night now earns $47 less than a direct one ($212 against $259)."
+		displayFolder: Insights\Channels
+		lineageTag: 672bcdb2-51ba-4329-b876-7dfdf11069b5
+
+	measure 'Insight Channels 2025 Headline' = "Direct share falls for a second year, to 27.8%."
+		displayFolder: Insights\Channels
+		lineageTag: 50a21a21-e978-4bdc-95a4-5776a91f86bc
+
+	measure 'Insight Channels 2025 Body' = "OTA reached 38% of bookings. Revenue lost to cancellations rose another 17% to $3.81M, and commission cost grew 14.5% to $1.37M."
+		displayFolder: Insights\Channels
+		lineageTag: c6a48507-a0b5-4f1c-b0a1-4451aa82aa1a
+
+	measure 'Insight Channels 2026 Headline' = "OTA bookings: 44% cancel, $67 less per night."
+		displayFolder: Insights\Channels
+		lineageTag: 7f3b135e-0319-4dab-b050-c6d3141240d4
+
+	measure 'Insight Channels 2026 Body' = "After commission, an OTA room night earns $67 less than a direct one, and revenue lost to cancellations nearly doubled to $6.56M. Require deposits on bookings made 30+ days ahead and give members a better direct rate."
+		displayFolder: Insights\Channels
+		lineageTag: 144e01f5-a059-4802-88a6-e6df50e02d99
+
+	measure 'Insight Guests 2023 Headline' = "European families: 5% of stays, 15% of spend."
+		displayFolder: Insights\Guests
+		lineageTag: fab5334f-ded1-4e63-a6c2-2c39585b5c16
+
+	measure 'Insight Guests 2023 Body' = "They stay 6 nights and spend $2,323 per stay, nearly three times the average. They book about four months ahead, so the winter season is sold by autumn."
+		displayFolder: Insights\Guests
+		lineageTag: 417d1864-ee16-4c8d-b1f3-f975c60f789f
+
+	measure 'Insight Guests 2024 Headline' = "European family spend per stay peaks at $2,616."
+		displayFolder: Insights\Guests
+		lineageTag: c3b344c2-8601-4ee5-a7fd-0ff79b705f4f
+
+	measure 'Insight Guests 2024 Body' = "Their stays lengthened to 6.3 nights and their share of guest spend reached 16.8%. Completed stays grew 7.8% overall, and repeat guests held at 19.5%."
+		displayFolder: Insights\Guests
+		lineageTag: a127d370-5889-44c7-aef3-d2c7086d35ab
+
+	measure 'Insight Guests 2025 Headline' = "Repeat guests slip to 18.7%, from 19.8% in 2023."
+		displayFolder: Insights\Guests
+		lineageTag: 35cf1d3a-1182-4dc4-8fcd-d34befb87ed1
+
+	measure 'Insight Guests 2025 Body' = "Completed stays grew 4.9%, but loyalty did not keep pace. UK room nights grew 11.0%, the fastest of the top markets."
+		displayFolder: Insights\Guests
+		lineageTag: 0fbecabd-bbfd-47c3-8c68-9004885ad036
+
+	measure 'Insight Guests 2026 Headline' = "Stays up 5.1%, spend per stay flat (+0.2%)."
+		displayFolder: Insights\Guests
+		lineageTag: ee72b66f-aaf0-4d1b-b63a-2ff49411ee92
+
+	measure 'Insight Guests 2026 Body' = "Repeat guests fell to 17.5%. European families still matter most: 5% of stays, 15% of spend, booked 4 to 5 months ahead. Launch early-booking family packages in September."
+		displayFolder: Insights\Guests
+		lineageTag: 91b416da-c3a5-4b7a-a250-f4e21d126dfc
+
+	/// Key Insight trang Executive theo năm đang chọn.
+	measure 'Insight Executive Headline' = SWITCH ( [Report Year], 2023, [Insight Executive 2023 Headline], 2024, [Insight Executive 2024 Headline], 2025, [Insight Executive 2025 Headline], 2026, [Insight Executive 2026 Headline] )
+		displayFolder: Insights
+		lineageTag: c03e492d-046a-43dd-96b6-4df1c260d48a
+
+	measure 'Insight Executive Body' = SWITCH ( [Report Year], 2023, [Insight Executive 2023 Body], 2024, [Insight Executive 2024 Body], 2025, [Insight Executive 2025 Body], 2026, [Insight Executive 2026 Body] )
+		displayFolder: Insights
+		lineageTag: ce6be891-d0ab-4472-80ef-87b8aae9029c
+
+	/// Key Insight trang Channels theo năm đang chọn.
+	measure 'Insight Channels Headline' = SWITCH ( [Report Year], 2023, [Insight Channels 2023 Headline], 2024, [Insight Channels 2024 Headline], 2025, [Insight Channels 2025 Headline], 2026, [Insight Channels 2026 Headline] )
+		displayFolder: Insights
+		lineageTag: a3669720-7554-4cdf-b79e-bacb1da40241
+
+	measure 'Insight Channels Body' = SWITCH ( [Report Year], 2023, [Insight Channels 2023 Body], 2024, [Insight Channels 2024 Body], 2025, [Insight Channels 2025 Body], 2026, [Insight Channels 2026 Body] )
+		displayFolder: Insights
+		lineageTag: a36b3d7e-9cd1-430d-be83-0244693273f7
+
+	/// Key Insight trang Guests theo năm đang chọn.
+	measure 'Insight Guests Headline' = SWITCH ( [Report Year], 2023, [Insight Guests 2023 Headline], 2024, [Insight Guests 2024 Headline], 2025, [Insight Guests 2025 Headline], 2026, [Insight Guests 2026 Headline] )
+		displayFolder: Insights
+		lineageTag: ebfe1f85-8f6c-4374-8230-3e96f18e559c
+
+	measure 'Insight Guests Body' = SWITCH ( [Report Year], 2023, [Insight Guests 2023 Body], 2024, [Insight Guests 2024 Body], 2025, [Insight Guests 2025 Body], 2026, [Insight Guests 2026 Body] )
+		displayFolder: Insights
+		lineageTag: 1e83f40d-9831-48ed-b12b-e9b6d1f3c426
+
+	/// Phụ đề heatmap What drives cancellations: tỷ lệ hủy OTA, không đặt cọc, đặt trước 90+ ngày của năm đang chọn.
+	measure 'Subtitle Cancel Drivers' =
+			VAR y = [Report Year]
+			VAR r = CALCULATE ( [Cancellation Rate], 'Dim_Date'[Year] = y, 'Dim_Channel'[ChannelGroup] = "OTA", 'Fact_Booking'[DepositType] = "No Deposit", 'Fact_Booking'[Lead Time Band] = "90+ days" )
+			RETURN "Cancel rate by lead time × deposit. OTA, no deposit, 90+ days ahead: " & FORMAT ( r, "0%" ) & " canceled"
+		displayFolder: Labels
+		lineageTag: b2e30f1e-f3eb-4771-8e74-466ea466cb51
+
+	/// Heatmap SVG tỷ lệ hủy theo lead time × hình thức đặt cọc, theo bố cục mockup. Hiển thị trong image visual ở trang Channels & Cancellations.
+	measure 'Cancel Heatmap SVG' =
+			-- CONFIG
+			VAR _Bands = DATATABLE ( "Band", STRING, "R", INTEGER, { { "0–7 days", 0 }, { "8–30 days", 1 }, { "31–90 days", 2 }, { "90+ days", 3 } } )
+			VAR _Deps = DATATABLE ( "Dep", STRING, "Lbl", STRING, "C", INTEGER, { { "No Deposit", "NO DEPOSIT", 0 }, { "Partial Deposit", "PARTIAL", 1 }, { "Non-Refundable", "NON-REFUND", 2 } } )
+			VAR _X0 = 112   -- left edge of the first column
+			VAR _CW = 176   -- column width
+			VAR _Y0 = 34    -- top of the first row
+			VAR _RH = 79    -- row height
+			VAR _Font = "font-family='Segoe UI, sans-serif'"
+			-- DATA
+			VAR _Grid =
+			    ADDCOLUMNS (
+			        CROSSJOIN ( _Bands, _Deps ),
+			        "@v", CALCULATE ( [Cancellation Rate], TREATAS ( { [Band] }, 'Fact_Booking'[Lead Time Band] ), TREATAS ( { [Dep] }, 'Fact_Booking'[DepositType] ) )
+			    )
+			VAR _Max = MAXX ( _Grid, [@v] )
+			-- SVG ELEMENTS
+			VAR _Prefix = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 350'>"
+			VAR _Head =
+			    "<text x='4' y='20' " & _Font & " font-size='11' font-weight='600' letter-spacing='0.6' fill='#5A6577'>BOOKED AHEAD</text>"
+			        & CONCATENATEX ( _Deps, "<text x='" & ( _X0 + [C] * _CW + _CW / 2 ) & "' y='20' text-anchor='middle' " & _Font & " font-size='11' font-weight='600' letter-spacing='0.6' fill='#5A6577'>" & [Lbl] & "</text>", "", [C] )
+			VAR _RowLabels =
+			    CONCATENATEX ( _Bands, "<text x='4' y='" & ( _Y0 + [R] * _RH + _RH / 2 + 5 ) & "' " & _Font & " font-size='14' font-weight='600' fill='#0F1E33'>" & [Band] & "</text>", "", [R] )
+			VAR _Cells =
+			    CONCATENATEX (
+			        _Grid,
+			        VAR _t = DIVIDE ( [@v], _Max )   -- 0 = lightest, 1 = darkest
+			        VAR _x = _X0 + [C] * _CW + 2
+			        VAR _y = _Y0 + [R] * _RH + 2
+			        VAR _fill =
+			            IF ( ISBLANK ( [@v] ), "rgb(243,245,249)",
+			                "rgb(" & ROUND ( 218 - 216 * _t, 0 ) & "," & ROUND ( 226 - 177 * _t, 0 ) & "," & ROUND ( 237 - 128 * _t, 0 ) & ")" )
+			        VAR _ink = IF ( _t > 0.55, "#FFFFFF", "#0F1E33" )
+			        RETURN
+			            "<rect x='" & _x & "' y='" & _y & "' width='" & ( _CW - 4 ) & "' height='" & ( _RH - 4 ) & "' rx='6' fill='" & _fill & "'/>"
+			                & "<text x='" & ( _x + ( _CW - 4 ) / 2 ) & "' y='" & ( _y + ( _RH - 4 ) / 2 + 6 ) & "' text-anchor='middle' " & _Font & " font-size='17' font-weight='600' fill='" & _ink & "'>"
+			                & IF ( ISBLANK ( [@v] ), "–", FORMAT ( [@v], "0.0%" ) ) & "</text>",
+			        ""
+			    )
+			VAR _Suffix = "</svg>"
+			-- ASSEMBLY
+			RETURN _Prefix & _Head & _RowLabels & _Cells & _Suffix
+		displayFolder: SVG
+		lineageTag: 2b54dca8-5289-4ba8-933a-70163369fcd9
+		dataCategory: ImageUrl
+
+	/// Icon bóng đèn cạnh nhãn KEY INSIGHT trên cả 3 trang.
+	measure 'Icon Insight SVG' =
+			VAR _Teal = "#39B2B4"
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'>"
+			        & "<circle cx='24' cy='24' r='24' fill='" & _Teal & "' fill-opacity='0.2'/>"
+			        & "<path d='M24 11a9 9 0 0 0-5.4 16.2c.9.7 1.4 1.7 1.4 2.8V31h8v-1c0-1.1.5-2.1 1.4-2.8A9 9 0 0 0 24 11z' fill='" & _Teal & "'/>"
+			        & "<path d='M20.5 34.5h7M22 38h4' stroke='" & _Teal & "' stroke-width='2.2' stroke-linecap='round'/>"
+			        & "<path d='M21.5 22.5a3 3 0 0 1 3-3' stroke='#002F6C' stroke-width='1.8' fill='none' stroke-linecap='round'/>"
+			        & "</svg>"
+		displayFolder: SVG
+		lineageTag: 4052b4e9-3f9d-44bc-a389-819a35651c15
+		dataCategory: ImageUrl
+
+	column _
+		dataType: string
+		isHidden
+		lineageTag: 3ccc0793-7099-4e6d-806b-d6d44dd6d389
+		summarizeBy: none
+		sourceColumn: _
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [#"_" = text], {})
+

@@ -1,0 +1,49 @@
+/// Khách hàng. Grain: 1 dòng = 1 khách. Chỉ nối với Fact_Booking.
+table Dim_Guest
+	lineageTag: 902480a7-5f64-48ae-9a88-be999be92392
+
+	column GuestID
+		dataType: string
+		isHidden
+		lineageTag: bbac2183-30ae-4ef1-a58c-b956cda1805f
+		summarizeBy: none
+		sourceColumn: GuestID
+
+	/// Cố ý không nối với Dim_Country; lọc quốc tịch qua Fact_Booking[CountryCode].
+	column CountryCode
+		dataType: string
+		isHidden
+		lineageTag: edd19d0e-c49c-4b24-82c8-0800421bd9a7
+		summarizeBy: none
+		sourceColumn: CountryCode
+
+	column CompletedStays
+		dataType: int64
+		formatString: 0
+		lineageTag: cc0acc08-0c54-4a07-942d-34c5afa34f45
+		summarizeBy: none
+		sourceColumn: CompletedStays
+
+	/// Member (0–1 lần), Silver (2–3), Gold (từ 4 lần)
+	column LoyaltyTier
+		dataType: string
+		lineageTag: 971173d9-dabd-421a-a06d-c7dc300e1daf
+		summarizeBy: none
+		sourceColumn: LoyaltyTier
+
+	column FirstBookingDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 901e0933-2144-4c27-8d74-caf2d02d20b9
+		summarizeBy: none
+		sourceColumn: FirstBookingDate
+
+	partition Dim_Guest = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "Dim_Guest.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"GuestID", type text}, {"CountryCode", type text}, {"CompletedStays", Int64.Type}, {"LoyaltyTier", type text}, {"FirstBookingDate", type date}}, "en-US")
+				in
+				    Typed
+

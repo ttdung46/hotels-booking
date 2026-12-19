@@ -1,0 +1,107 @@
+/// Khách sạn của chuỗi Saola. Grain: 1 dòng = 1 khách sạn (6 dòng).
+table Dim_Hotel
+	lineageTag: 58512fac-76fa-4e48-a856-f4a505594e74
+
+	column HotelID
+		dataType: string
+		isHidden
+		lineageTag: 531f168c-68ce-4764-ade1-10f5e15913e0
+		summarizeBy: none
+		sourceColumn: HotelID
+
+	column HotelName
+		dataType: string
+		lineageTag: fa1a266e-44e1-4195-8d9a-1007cd29824f
+		isDefaultLabel
+		summarizeBy: none
+		sourceColumn: HotelName
+
+	/// Resort hoặc City
+	column HotelType
+		dataType: string
+		lineageTag: 32da5764-6ef2-4162-8272-eb5a810eab62
+		summarizeBy: none
+		sourceColumn: HotelType
+
+	column City
+		dataType: string
+		lineageTag: 1c081e16-5a89-4c0a-887f-b0148e01c4d7
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: City
+
+	/// Quốc gia đặt khách sạn (không phải quốc tịch khách)
+	column Country
+		dataType: string
+		lineageTag: b8233635-5d44-499e-8a97-4049df304bc6
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+	/// Cố ý không nối với Dim_Country (Dim_Country là quốc tịch khách).
+	column CountryCode
+		dataType: string
+		isHidden
+		lineageTag: a5ee8edd-fade-4010-8524-1c3301e995a2
+		summarizeBy: none
+		sourceColumn: CountryCode
+
+	column Latitude
+		dataType: double
+		lineageTag: 5c0d421d-4fda-483c-9c84-123a693131ae
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		lineageTag: 8879c4bf-367a-47bc-a116-6091dae88c14
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	/// Tổng số phòng thiết kế. Công suất theo ngày dùng measure [Rooms Available].
+	column TotalRooms
+		dataType: int64
+		formatString: #,0
+		lineageTag: a3921a1e-397b-4a9f-b39d-30091a6bd727
+		summarizeBy: none
+		sourceColumn: TotalRooms
+
+	column Brand
+		dataType: string
+		lineageTag: 5ac97502-6ef3-4cec-85b2-0e37aa2f8d05
+		summarizeBy: none
+		sourceColumn: Brand
+
+	column OpenDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 572262dd-7f64-4f1f-b11e-86ef3e878b73
+		summarizeBy: none
+		sourceColumn: OpenDate
+
+	hierarchy 'Hotel Hierarchy'
+		lineageTag: c9f27619-4598-4369-b16e-9c60cf8b54e5
+
+		level HotelType
+			lineageTag: f8484904-19ca-4674-90ff-3e0068a5ab76
+			column: HotelType
+
+		level Country
+			lineageTag: aecc314c-f02b-4c98-8f12-2670ec64e883
+			column: Country
+
+		level HotelName
+			lineageTag: 87952d06-d2c3-42e2-9c0f-9fb4a1f860ae
+			column: HotelName
+
+	partition Dim_Hotel = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "Dim_Hotel.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"HotelID", type text}, {"HotelName", type text}, {"HotelType", type text}, {"City", type text}, {"Country", type text}, {"CountryCode", type text}, {"Latitude", type number}, {"Longitude", type number}, {"TotalRooms", Int64.Type}, {"Brand", type text}, {"OpenDate", type date}}, "en-US")
+				in
+				    Typed
+
