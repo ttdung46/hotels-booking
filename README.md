@@ -38,7 +38,6 @@ Hotels-Booking-Dataset/
 ├── hotels-booking.pbip             Power BI project (open this)
 ├── hotels-booking.SemanticModel/   Semantic model (TMDL)
 ├── hotels-booking.Report/          Report (PBIR)
-├── _brief/                         Report generator script and report spec
 ├── Saola_Seafoam_Theme.json        Report theme
 ├── .gitignore
 └── README.md
@@ -234,7 +233,6 @@ The repo includes a semantic model and a 3-page report built on this dataset.
 | hotels-booking.pbip | Opens the project in Power BI Desktop |
 | hotels-booking.SemanticModel/ | The model as TMDL: tables, relationships, measures |
 | hotels-booking.Report/ | The report as PBIR |
-| _brief/build-report.js | Script that regenerates the whole report folder |
 | Saola_Seafoam_Theme.json | Report color theme |
 
 ### Open the report after cloning
