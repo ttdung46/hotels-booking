@@ -40,8 +40,6 @@ Hotels-Booking-Dataset/
 ├── hotels-booking.Report/          Report (PBIR)
 ├── _brief/                         Report generator script and report spec
 ├── Saola_Seafoam_Theme.json        Report theme
-├── DATA_MODEL.md                   Model design notes
-├── DAX_Measures.md                 Measure reference
 └── README.md
 ```
 
@@ -237,7 +235,6 @@ The repo includes a semantic model and a 3-page report built on this dataset.
 | hotels-booking.Report/ | The report as PBIR |
 | _brief/build-report.js | Script that regenerates the whole report folder |
 | Saola_Seafoam_Theme.json | Report color theme |
-| DATA_MODEL.md | Model design: diagram, relationships, decisions |
 
 ### Open the report after cloning
 
