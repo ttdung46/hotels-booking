@@ -40,6 +40,7 @@ Hotels-Booking-Dataset/
 ├── hotels-booking.Report/          Report (PBIR)
 ├── _brief/                         Report generator script and report spec
 ├── Saola_Seafoam_Theme.json        Report theme
+├── .gitignore
 └── README.md
 ```
 
@@ -441,19 +442,6 @@ The `Time Comparison` table is a calculation group. It applies a comparison to a
 | Data As Of Label | "Data as of …" at the bottom of the menu: the last stay date with data |
 | Insight &lt;Page&gt; Headline / Body | The Key Insight box; picks the text for the selected year |
 | Insight &lt;Page&gt; &lt;Year&gt; Headline / Body | The Key Insight text written for each page and year |
-
-### Edit the Key Insight text
-
-Each page has a headline and a short paragraph written for each year from 2023 to 2026, in the `Insights\Executive`, `Insights\Channels` and `Insights\Guests` folders.
-
-- **Change one year's text:** edit the measure `Insight <Page> <Year> Headline` or `... Body`.
-- **Keep headlines short**, under about 50 characters. A headline longer than one line is cut off with "…".
-- **Add a new year:** create the Headline and Body measures for that year, then add one line to the `SWITCH` in `Insight <Page> Headline` and `Insight <Page> Body`.
-- The figures in the Key Insight text are written by hand. They do not update when the data changes.
-
-### Regenerate the report
-
-`node _brief/build-report.js` rewrites the whole `hotels-booking.Report/` folder. Edits made by hand in Power BI Desktop that are not in the script are lost. After running it, close and reopen the project in Desktop to see the changes.
 
 ## Disclaimer
 
