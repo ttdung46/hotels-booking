@@ -38,6 +38,7 @@ Hotels-Booking-Dataset/
 ├── hotels-booking.pbip             Power BI project (open this)
 ├── hotels-booking.SemanticModel/   Semantic model (TMDL)
 ├── hotels-booking.Report/          Report (PBIR)
+├── images/                         Report screenshots used in this README
 ├── Saola_Seafoam_Theme.json        Report theme
 ├── .gitignore
 └── README.md
@@ -227,12 +228,29 @@ Fact_Booking has several date columns. Only one relationship to Dim_Date can be 
 
 The repo includes a semantic model and a 3-page report built on this dataset.
 
+### Screenshots
+
+Executive Overview: revenue against last year and plan.
+
+![Executive Overview page](images/executive-overview.png)
+
+Channels & Cancellations: sales channels, commission and cancellations.
+
+![Channels & Cancellations page](images/channels-cancellations.png)
+
+Guest Insights: who the guests are, how long they stay, how much they spend.
+
+![Guest Insights page](images/guest-insights.png)
+
+Screenshots show 2026 (January to November) with all hotels and channels selected.
+
 | File / folder | Contents |
 |---|---|
 | Dataset/ | The CSV files listed in Folder structure |
 | hotels-booking.pbip | Opens the project in Power BI Desktop |
 | hotels-booking.SemanticModel/ | The model as TMDL: tables, relationships, measures |
 | hotels-booking.Report/ | The report as PBIR |
+| images/ | Screenshots of the 3 report pages |
 | Saola_Seafoam_Theme.json | Report color theme |
 
 ### Open the report after cloning
