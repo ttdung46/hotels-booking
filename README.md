@@ -2,9 +2,25 @@
 
 This is a synthetic dataset for a fictional hotel chain with 6 properties in Southeast Asia. The brand, hotels, guests and numbers are all made up. I built it to practice hotel reporting in Power BI.
 
-![Executive Overview page of the Power BI report](images/executive-overview.png)
+The repo has three parts: the CSV dataset (bookings, room nights, inventory and plan, 2023 to 2026), a star-schema semantic model, and a 3-page Power BI report saved as a PBIP project.
 
-*Executive Overview page of the included Power BI report. More screenshots in [Power BI report](#power-bi-report).*
+**Topics:** `power-bi` `pbip` `pbir` `tmdl` `dax` `semantic-model` `star-schema` `synthetic-data` `dataset` `csv` `hotel` `hospitality` `revenue-management` `data-visualization`
+
+## Screenshots
+
+Screenshots show 2026 (January to November) with all hotels and channels selected.
+
+**Executive Overview:** revenue against last year and plan.
+
+![Executive Overview page](images/executive-overview.png)
+
+**Channels & Cancellations:** sales channels, commission and cancellations.
+
+![Channels & Cancellations page](images/channels-cancellations.png)
+
+**Guest Insights:** who the guests are, how long they stay, how much they spend.
+
+![Guest Insights page](images/guest-insights.png)
 
 ## Folder structure
 
@@ -41,20 +57,6 @@ Hotels-Booking-Dataset/
 ## Power BI report
 
 The repo includes a semantic model and a 3-page report built on this dataset.
-
-### Screenshots
-
-The Executive Overview page is at the top of this README. The other two pages:
-
-Channels & Cancellations: sales channels, commission and cancellations.
-
-![Channels & Cancellations page](images/channels-cancellations.png)
-
-Guest Insights: who the guests are, how long they stay, how much they spend.
-
-![Guest Insights page](images/guest-insights.png)
-
-Screenshots show 2026 (January to November) with all hotels and channels selected.
 
 | File / folder | Contents |
 |---|---|
