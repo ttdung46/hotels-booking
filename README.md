@@ -6,6 +6,23 @@ The repo has three parts: the CSV dataset (bookings, room nights, inventory and 
 
 **Topics:** `power-bi` `pbip` `pbir` `tmdl` `dax` `semantic-model` `star-schema` `synthetic-data` `dataset` `csv` `hotel` `hospitality` `revenue-management` `data-visualization`
 
+## Contents
+
+- [Screenshots](#screenshots)
+- [Folder structure](#folder-structure)
+- [Power BI report](#power-bi-report)
+  - [Open the report after cloning](#open-the-report-after-cloning)
+  - [How to use it](#how-to-use-it)
+  - [Pages](#pages)
+  - [Metric dictionary](#metric-dictionary)
+- [Dataset](#dataset)
+  - [Overview](#overview)
+  - [Load into Power BI](#load-into-power-bi)
+  - [Tables](#tables)
+  - [Columns](#columns)
+  - [Keys](#keys)
+- [Disclaimer](#disclaimer)
+
 ## Screenshots
 
 Screenshots show 2026 (January to November) with all hotels and channels selected.
