@@ -2,15 +2,9 @@
 
 This is a synthetic dataset for a fictional hotel chain with 6 properties in Southeast Asia. The brand, hotels, guests and numbers are all made up. I built it to practice hotel reporting in Power BI.
 
-## Overview
+![Executive Overview page of the Power BI report](images/executive-overview.png)
 
-- **Hotels:** 3 resorts (Da Nang, Phuket, Bali) and 3 city hotels (Hanoi, Bangkok, Singapore)
-- **Period:** bookings with an arrival date from 1 Jan 2023 to 30 Nov 2026
-- **Currency:** USD
-- **Format:** CSV, UTF-8, comma-separated, dates as YYYY-MM-DD
-- **Model:** star schema with 4 fact tables and 6 dimension tables
-
-Fact_Booking and Fact_RoomNight are split into one file per year. Each table has its own folder, and all files in a folder have the same columns.
+*Executive Overview page of the included Power BI report. More screenshots in [Power BI report](#power-bi-report).*
 
 ## Folder structure
 
@@ -44,195 +38,13 @@ Hotels-Booking-Dataset/
 └── README.md
 ```
 
-## Load into Power BI
-
-To build your own model from the CSV files instead of using the included report:
-
-1. For Fact_Booking and Fact_RoomNight, use **Get Data > Folder**, select the folder inside `Dataset/`, then **Combine & Transform**. Power BI merges the yearly files into one table.
-2. Load the other CSV files with **Get Data > Text/CSV**.
-3. Check the data types against the column tables below.
-4. Create the relationships listed in the Keys section.
-
-## Tables
-
-| Table | Type | One row per | Rows | Description |
-|---|---|---|---|---|
-| Fact_Booking | Fact | Booking | ~105,600 | All bookings, including canceled and no-show bookings |
-| Fact_RoomNight | Fact | Room night stayed | ~241,100 | Each night of every completed stay |
-| Fact_RoomInventory | Fact | Hotel per day | 8,580 | Rooms available for sale each day |
-| Fact_Plan | Fact | Month, hotel and channel | 1,728 | Planned room nights and revenue, Jan 2023 to Dec 2026 |
-| Dim_Date | Dimension | Day | 1,826 | Calendar from 1 Jan 2022 to 31 Dec 2026 |
-| Dim_Hotel | Dimension | Hotel | 6 | Hotel details |
-| Dim_RoomType | Dimension | Room type | 4 | Room types |
-| Dim_Channel | Dimension | Sales channel | 6 | Booking channels |
-| Dim_Country | Dimension | Country | 16 | Guest nationality |
-| Dim_Guest | Dimension | Guest | ~87,300 | Guest details |
-
-## Columns
-
-### Fact_Booking
-
-| Column | Type | Description |
-|---|---|---|
-| BookingID | Text | Booking ID, primary key |
-| BookingDate | Date | Date the booking was made |
-| ArrivalDate | Date | Planned check-in date |
-| DepartureDate | Date | Planned check-out date |
-| CancellationDate | Date | Date the booking was canceled. Blank if not canceled |
-| Nights | Whole number | Number of nights booked |
-| HotelID | Text | Hotel ID, links to Dim_Hotel |
-| RoomTypeID | Text | Room type ID, links to Dim_RoomType |
-| ChannelID | Text | Channel ID, links to Dim_Channel |
-| GuestID | Text | Guest ID, links to Dim_Guest |
-| CountryCode | Text | Guest nationality (ISO 2-letter code), links to Dim_Country |
-| GuestSegment | Text | Guest type: Couple, Family, Business, Friends & Group, Solo Leisure |
-| Adults | Whole number | Number of adults |
-| Children | Whole number | Number of children |
-| DepositType | Text | Deposit policy: No Deposit, Partial Deposit, Non-Refundable |
-| LeadTime | Whole number | Days between booking date and arrival date |
-| Status | Text | Checked-Out (stayed), Canceled, or No-Show |
-| IsRepeatGuest | Whole number | 1 if the guest booked before, otherwise 0 |
-| ADR | Decimal | Average room rate per night for the booking (USD) |
-| BookedRoomRevenue | Decimal | Room value at booking time (ADR × Nights). Filled for all statuses |
-| RoomRevenue | Decimal | Actual room revenue. 0 for canceled and no-show bookings |
-| CommissionRate | Decimal | Commission rate applied to this booking (0.18 = 18%) |
-| CommissionAmount | Decimal | Commission paid to the channel (RoomRevenue × CommissionRate) |
-| NetRoomRevenue | Decimal | Room revenue after commission (RoomRevenue − CommissionAmount) |
-| AncillarySpend | Decimal | Spend outside the room, such as food, spa and tours. 0 if the guest did not stay |
-| ReviewScore | Decimal | Guest review score from 1 to 10. Blank if no review |
-
-### Fact_RoomNight
-
-| Column | Type | Description |
-|---|---|---|
-| BookingID | Text | Booking ID, links to Fact_Booking |
-| StayDate | Date | Night of stay |
-| HotelID | Text | Hotel ID |
-| RoomTypeID | Text | Room type ID |
-| ChannelID | Text | Channel ID |
-| CountryCode | Text | Guest nationality |
-| GuestSegment | Text | Guest type |
-| RoomRevenue | Decimal | Room revenue for that night (USD) |
-| CommissionAmount | Decimal | Commission for that night |
-| NetRoomRevenue | Decimal | Room revenue after commission for that night |
-
-### Fact_RoomInventory
-
-| Column | Type | Description |
-|---|---|---|
-| Date | Date | Date |
-| HotelID | Text | Hotel ID |
-| TotalRooms | Whole number | Total rooms in the hotel |
-| RoomsOutOfOrder | Whole number | Rooms closed for maintenance or repair |
-| RoomsAvailable | Whole number | Rooms available for sale (TotalRooms − RoomsOutOfOrder) |
-
-### Fact_Plan
-
-| Column | Type | Description |
-|---|---|---|
-| MonthStart | Date | First day of the plan month |
-| HotelID | Text | Hotel ID |
-| ChannelID | Text | Channel ID |
-| PlanRoomNights | Whole number | Planned room nights |
-| PlanRoomRevenue | Decimal | Planned room revenue (USD) |
-| PlanCommission | Decimal | Planned commission cost |
-| PlanNetRoomRevenue | Decimal | Planned room revenue after commission |
-
-### Dim_Date
-
-| Column | Type | Description |
-|---|---|---|
-| Date | Date | Date, primary key |
-| Year | Whole number | Year |
-| Quarter | Text | Quarter (Q1 to Q4) |
-| MonthNo | Whole number | Month number (1 to 12) |
-| MonthName | Text | Short month name (Jan to Dec) |
-| YearMonth | Text | Year and month (YYYY-MM) |
-| MonthStart | Date | First day of the month |
-| WeekdayNo | Whole number | Day of week, 1 = Monday to 7 = Sunday |
-| WeekdayName | Text | Short day name (Mon to Sun) |
-| IsWeekend | Whole number | 1 for Saturday and Sunday |
-| ISOWeek | Whole number | ISO week number |
-| EUWinterHoliday | Whole number | 1 during European winter school holidays (20 Dec to 6 Jan, 10 Feb to 28 Feb) |
-| IsActualPeriod | Whole number | 1 if the date falls in the actuals period (1 Jan 2023 to 30 Nov 2026) |
-
-### Dim_Hotel
-
-| Column | Type | Description |
-|---|---|---|
-| HotelID | Text | Hotel ID, primary key |
-| HotelName | Text | Hotel name |
-| HotelType | Text | Resort or City |
-| City | Text | City |
-| Country | Text | Country |
-| CountryCode | Text | Country code (ISO 2-letter) |
-| Latitude | Decimal | Latitude |
-| Longitude | Decimal | Longitude |
-| TotalRooms | Whole number | Total rooms |
-| Brand | Text | Brand name |
-| OpenDate | Date | Opening date |
-
-### Dim_RoomType
-
-| Column | Type | Description |
-|---|---|---|
-| RoomTypeID | Text | Room type ID, primary key |
-| RoomTypeName | Text | Standard, Deluxe, Suite or Pool Villa |
-| PriceIndex | Decimal | Price factor compared with Standard (Standard = 1.00) |
-| AvailableAt | Text | Hotel type that offers this room: All or Resort only |
-
-### Dim_Channel
-
-| Column | Type | Description |
-|---|---|---|
-| ChannelID | Text | Channel ID, primary key |
-| ChannelName | Text | Channel name |
-| ChannelGroup | Text | Direct, OTA, Travel Agent or Corporate |
-| CommissionRate | Decimal | Standard commission rate for the channel |
-
-### Dim_Country
-
-| Column | Type | Description |
-|---|---|---|
-| CountryCode | Text | Country code (ISO 2-letter), primary key |
-| CountryName | Text | Country name |
-| Region | Text | Southeast Asia, East Asia, South Asia, Oceania, Americas or Europe |
-
-### Dim_Guest
-
-| Column | Type | Description |
-|---|---|---|
-| GuestID | Text | Guest ID, primary key |
-| CountryCode | Text | Nationality |
-| CompletedStays | Whole number | Number of completed stays |
-| LoyaltyTier | Text | Member (0 to 1 stay), Silver (2 to 3 stays), Gold (4 or more stays) |
-| FirstBookingDate | Date | Date of the first booking |
-
-## Keys
-
-| Column | Fact tables | Dimension table |
-|---|---|---|
-| HotelID | Fact_Booking, Fact_RoomNight, Fact_RoomInventory, Fact_Plan | Dim_Hotel |
-| ChannelID | Fact_Booking, Fact_RoomNight, Fact_Plan | Dim_Channel |
-| RoomTypeID | Fact_Booking, Fact_RoomNight | Dim_RoomType |
-| CountryCode | Fact_Booking, Fact_RoomNight | Dim_Country |
-| GuestID | Fact_Booking | Dim_Guest |
-| BookingDate, ArrivalDate, DepartureDate, CancellationDate | Fact_Booking | Dim_Date |
-| StayDate | Fact_RoomNight | Dim_Date |
-| Date | Fact_RoomInventory | Dim_Date |
-| MonthStart | Fact_Plan | Dim_Date |
-
-Fact_Booking has several date columns. Only one relationship to Dim_Date can be active at a time. The others can be set as inactive and used in measures with USERELATIONSHIP.
-
 ## Power BI report
 
 The repo includes a semantic model and a 3-page report built on this dataset.
 
 ### Screenshots
 
-Executive Overview: revenue against last year and plan.
-
-![Executive Overview page](images/executive-overview.png)
+The Executive Overview page is at the top of this README. The other two pages:
 
 Channels & Cancellations: sales channels, commission and cancellations.
 
@@ -458,6 +270,198 @@ The `Time Comparison` table is a calculation group. It applies a comparison to a
 | Data As Of Label | "Data as of …" at the bottom of the menu: the last stay date with data |
 | Insight &lt;Page&gt; Headline / Body | The Key Insight box; picks the text for the selected year |
 | Insight &lt;Page&gt; &lt;Year&gt; Headline / Body | The Key Insight text written for each page and year |
+
+## Dataset
+
+### Overview
+
+- **Hotels:** 3 resorts (Da Nang, Phuket, Bali) and 3 city hotels (Hanoi, Bangkok, Singapore)
+- **Period:** bookings with an arrival date from 1 Jan 2023 to 30 Nov 2026
+- **Currency:** USD
+- **Format:** CSV, UTF-8, comma-separated, dates as YYYY-MM-DD
+- **Model:** star schema with 4 fact tables and 6 dimension tables
+
+Fact_Booking and Fact_RoomNight are split into one file per year. Each table has its own folder, and all files in a folder have the same columns.
+
+### Load into Power BI
+
+To build your own model from the CSV files instead of using the included report:
+
+1. For Fact_Booking and Fact_RoomNight, use **Get Data > Folder**, select the folder inside `Dataset/`, then **Combine & Transform**. Power BI merges the yearly files into one table.
+2. Load the other CSV files with **Get Data > Text/CSV**.
+3. Check the data types against the column tables below.
+4. Create the relationships listed in the Keys section.
+
+### Tables
+
+| Table | Type | One row per | Rows | Description |
+|---|---|---|---|---|
+| Fact_Booking | Fact | Booking | ~105,600 | All bookings, including canceled and no-show bookings |
+| Fact_RoomNight | Fact | Room night stayed | ~241,100 | Each night of every completed stay |
+| Fact_RoomInventory | Fact | Hotel per day | 8,580 | Rooms available for sale each day |
+| Fact_Plan | Fact | Month, hotel and channel | 1,728 | Planned room nights and revenue, Jan 2023 to Dec 2026 |
+| Dim_Date | Dimension | Day | 1,826 | Calendar from 1 Jan 2022 to 31 Dec 2026 |
+| Dim_Hotel | Dimension | Hotel | 6 | Hotel details |
+| Dim_RoomType | Dimension | Room type | 4 | Room types |
+| Dim_Channel | Dimension | Sales channel | 6 | Booking channels |
+| Dim_Country | Dimension | Country | 16 | Guest nationality |
+| Dim_Guest | Dimension | Guest | ~87,300 | Guest details |
+
+### Columns
+
+#### Fact_Booking
+
+| Column | Type | Description |
+|---|---|---|
+| BookingID | Text | Booking ID, primary key |
+| BookingDate | Date | Date the booking was made |
+| ArrivalDate | Date | Planned check-in date |
+| DepartureDate | Date | Planned check-out date |
+| CancellationDate | Date | Date the booking was canceled. Blank if not canceled |
+| Nights | Whole number | Number of nights booked |
+| HotelID | Text | Hotel ID, links to Dim_Hotel |
+| RoomTypeID | Text | Room type ID, links to Dim_RoomType |
+| ChannelID | Text | Channel ID, links to Dim_Channel |
+| GuestID | Text | Guest ID, links to Dim_Guest |
+| CountryCode | Text | Guest nationality (ISO 2-letter code), links to Dim_Country |
+| GuestSegment | Text | Guest type: Couple, Family, Business, Friends & Group, Solo Leisure |
+| Adults | Whole number | Number of adults |
+| Children | Whole number | Number of children |
+| DepositType | Text | Deposit policy: No Deposit, Partial Deposit, Non-Refundable |
+| LeadTime | Whole number | Days between booking date and arrival date |
+| Status | Text | Checked-Out (stayed), Canceled, or No-Show |
+| IsRepeatGuest | Whole number | 1 if the guest booked before, otherwise 0 |
+| ADR | Decimal | Average room rate per night for the booking (USD) |
+| BookedRoomRevenue | Decimal | Room value at booking time (ADR × Nights). Filled for all statuses |
+| RoomRevenue | Decimal | Actual room revenue. 0 for canceled and no-show bookings |
+| CommissionRate | Decimal | Commission rate applied to this booking (0.18 = 18%) |
+| CommissionAmount | Decimal | Commission paid to the channel (RoomRevenue × CommissionRate) |
+| NetRoomRevenue | Decimal | Room revenue after commission (RoomRevenue − CommissionAmount) |
+| AncillarySpend | Decimal | Spend outside the room, such as food, spa and tours. 0 if the guest did not stay |
+| ReviewScore | Decimal | Guest review score from 1 to 10. Blank if no review |
+
+#### Fact_RoomNight
+
+| Column | Type | Description |
+|---|---|---|
+| BookingID | Text | Booking ID, links to Fact_Booking |
+| StayDate | Date | Night of stay |
+| HotelID | Text | Hotel ID |
+| RoomTypeID | Text | Room type ID |
+| ChannelID | Text | Channel ID |
+| CountryCode | Text | Guest nationality |
+| GuestSegment | Text | Guest type |
+| RoomRevenue | Decimal | Room revenue for that night (USD) |
+| CommissionAmount | Decimal | Commission for that night |
+| NetRoomRevenue | Decimal | Room revenue after commission for that night |
+
+#### Fact_RoomInventory
+
+| Column | Type | Description |
+|---|---|---|
+| Date | Date | Date |
+| HotelID | Text | Hotel ID |
+| TotalRooms | Whole number | Total rooms in the hotel |
+| RoomsOutOfOrder | Whole number | Rooms closed for maintenance or repair |
+| RoomsAvailable | Whole number | Rooms available for sale (TotalRooms − RoomsOutOfOrder) |
+
+#### Fact_Plan
+
+| Column | Type | Description |
+|---|---|---|
+| MonthStart | Date | First day of the plan month |
+| HotelID | Text | Hotel ID |
+| ChannelID | Text | Channel ID |
+| PlanRoomNights | Whole number | Planned room nights |
+| PlanRoomRevenue | Decimal | Planned room revenue (USD) |
+| PlanCommission | Decimal | Planned commission cost |
+| PlanNetRoomRevenue | Decimal | Planned room revenue after commission |
+
+#### Dim_Date
+
+| Column | Type | Description |
+|---|---|---|
+| Date | Date | Date, primary key |
+| Year | Whole number | Year |
+| Quarter | Text | Quarter (Q1 to Q4) |
+| MonthNo | Whole number | Month number (1 to 12) |
+| MonthName | Text | Short month name (Jan to Dec) |
+| YearMonth | Text | Year and month (YYYY-MM) |
+| MonthStart | Date | First day of the month |
+| WeekdayNo | Whole number | Day of week, 1 = Monday to 7 = Sunday |
+| WeekdayName | Text | Short day name (Mon to Sun) |
+| IsWeekend | Whole number | 1 for Saturday and Sunday |
+| ISOWeek | Whole number | ISO week number |
+| EUWinterHoliday | Whole number | 1 during European winter school holidays (20 Dec to 6 Jan, 10 Feb to 28 Feb) |
+| IsActualPeriod | Whole number | 1 if the date falls in the actuals period (1 Jan 2023 to 30 Nov 2026) |
+
+#### Dim_Hotel
+
+| Column | Type | Description |
+|---|---|---|
+| HotelID | Text | Hotel ID, primary key |
+| HotelName | Text | Hotel name |
+| HotelType | Text | Resort or City |
+| City | Text | City |
+| Country | Text | Country |
+| CountryCode | Text | Country code (ISO 2-letter) |
+| Latitude | Decimal | Latitude |
+| Longitude | Decimal | Longitude |
+| TotalRooms | Whole number | Total rooms |
+| Brand | Text | Brand name |
+| OpenDate | Date | Opening date |
+
+#### Dim_RoomType
+
+| Column | Type | Description |
+|---|---|---|
+| RoomTypeID | Text | Room type ID, primary key |
+| RoomTypeName | Text | Standard, Deluxe, Suite or Pool Villa |
+| PriceIndex | Decimal | Price factor compared with Standard (Standard = 1.00) |
+| AvailableAt | Text | Hotel type that offers this room: All or Resort only |
+
+#### Dim_Channel
+
+| Column | Type | Description |
+|---|---|---|
+| ChannelID | Text | Channel ID, primary key |
+| ChannelName | Text | Channel name |
+| ChannelGroup | Text | Direct, OTA, Travel Agent or Corporate |
+| CommissionRate | Decimal | Standard commission rate for the channel |
+
+#### Dim_Country
+
+| Column | Type | Description |
+|---|---|---|
+| CountryCode | Text | Country code (ISO 2-letter), primary key |
+| CountryName | Text | Country name |
+| Region | Text | Southeast Asia, East Asia, South Asia, Oceania, Americas or Europe |
+
+#### Dim_Guest
+
+| Column | Type | Description |
+|---|---|---|
+| GuestID | Text | Guest ID, primary key |
+| CountryCode | Text | Nationality |
+| CompletedStays | Whole number | Number of completed stays |
+| LoyaltyTier | Text | Member (0 to 1 stay), Silver (2 to 3 stays), Gold (4 or more stays) |
+| FirstBookingDate | Date | Date of the first booking |
+
+### Keys
+
+| Column | Fact tables | Dimension table |
+|---|---|---|
+| HotelID | Fact_Booking, Fact_RoomNight, Fact_RoomInventory, Fact_Plan | Dim_Hotel |
+| ChannelID | Fact_Booking, Fact_RoomNight, Fact_Plan | Dim_Channel |
+| RoomTypeID | Fact_Booking, Fact_RoomNight | Dim_RoomType |
+| CountryCode | Fact_Booking, Fact_RoomNight | Dim_Country |
+| GuestID | Fact_Booking | Dim_Guest |
+| BookingDate, ArrivalDate, DepartureDate, CancellationDate | Fact_Booking | Dim_Date |
+| StayDate | Fact_RoomNight | Dim_Date |
+| Date | Fact_RoomInventory | Dim_Date |
+| MonthStart | Fact_Plan | Dim_Date |
+
+Fact_Booking has several date columns. Only one relationship to Dim_Date can be active at a time. The others can be set as inactive and used in measures with USERELATIONSHIP.
 
 ## Disclaimer
 
