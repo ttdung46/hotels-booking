@@ -1,4 +1,8 @@
 /// Thư mục chứa bộ CSV Saola Hotels (kết thúc bằng dấu \). Đổi giá trị này khi chuyển máy.
-expression DataFolder = "C:\Project\Hotels-Booking-Dataset\Dataset\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+expression DataFolder = "C:\hotels-booking\Dataset\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 0cbf99bd-4834-4c47-bbbe-27e997c29d7c
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
 

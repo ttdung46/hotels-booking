@@ -38,6 +38,8 @@ table Dim_Guest
 		summarizeBy: none
 		sourceColumn: FirstBookingDate
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	partition Dim_Guest = m
 		mode: import
 		source =

@@ -17,6 +17,8 @@ table Fact_Booking
 		summarizeBy: none
 		sourceColumn: BookingDate
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column ArrivalDate
 		dataType: dateTime
 		isHidden
@@ -25,12 +27,16 @@ table Fact_Booking
 		summarizeBy: none
 		sourceColumn: ArrivalDate
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column DepartureDate
 		dataType: dateTime
 		formatString: yyyy-mm-dd
 		lineageTag: 3013d637-4d3e-4764-95e5-81d4b51c8c74
 		summarizeBy: none
 		sourceColumn: DepartureDate
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column CancellationDate
 		dataType: dateTime
@@ -39,6 +45,8 @@ table Fact_Booking
 		lineageTag: 3496aadd-8387-4c4c-9291-469d81bd476a
 		summarizeBy: none
 		sourceColumn: CancellationDate
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column Nights
 		dataType: int64

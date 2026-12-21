@@ -1,0 +1,191 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1535.849516607758,
+            "y": 560.90337087794251
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "12040e16-af6a-46b1-8aa4-572f995dca56",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 357.04122313987966,
+            "y": 312.39760284268459
+          },
+          "nodeIndex": "Dim_Channel",
+          "nodeLineageTag": "24e91e74-4a62-495f-a4c7-0c4977f116d6",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1206.7422538003584,
+            "y": 491.51872239498221
+          },
+          "nodeIndex": "Dim_Country",
+          "nodeLineageTag": "8a9b8f37-50e2-47cc-aedb-c7cdb7fb4c6e",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 514.18050628645619,
+            "y": 617.13562610033239
+          },
+          "nodeIndex": "Dim_Date",
+          "nodeLineageTag": "93c98c8b-1daf-4207-88fd-f84956a20cad",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1301.8495166077582,
+            "y": -50
+          },
+          "nodeIndex": "Dim_Guest",
+          "nodeLineageTag": "902480a7-5f64-48ae-9a88-be999be92392",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1301.8100675964395,
+            "y": 258.28802693979355
+          },
+          "nodeIndex": "Dim_GuestSegment",
+          "nodeLineageTag": "4d521b75-0f8e-44d5-9dd4-fe452b344af1",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 1071.806741755885
+          },
+          "nodeIndex": "Dim_Hotel",
+          "nodeLineageTag": "58512fac-76fa-4e48-a856-f4a505594e74",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 568.12506327431629,
+            "y": 29.659054861052937
+          },
+          "nodeIndex": "Dim_RoomType",
+          "nodeLineageTag": "daf40f90-3db4-47bd-bea4-c813ca548046",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1011.906421814292,
+            "y": 135.04175309163315
+          },
+          "nodeIndex": "Fact_Booking",
+          "nodeLineageTag": "2f5c0bf5-f9cf-4f49-9bf6-72b056e63b94",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 83.082444752191009,
+            "y": 616.54413262261551
+          },
+          "nodeIndex": "Fact_Plan",
+          "nodeLineageTag": "cf3d3121-bc58-4868-bbeb-aa7aed05637d",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 335.02884906124228,
+            "y": 970.10552926044738
+          },
+          "nodeIndex": "Fact_RoomInventory",
+          "nodeLineageTag": "d92438a8-91ae-4661-a361-4b53465b1763",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 724.12515839429625,
+            "y": 259.970339638141
+          },
+          "nodeIndex": "Fact_RoomNight",
+          "nodeLineageTag": "f7e48c14-a7a6-4dba-b4ce-2fc2f071837a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1819.849516607758,
+            "y": 646.90337087794251
+          },
+          "nodeIndex": "Time Comparison",
+          "nodeLineageTag": "bb70dc76-77e2-409b-b0a7-44ddf8a4f4e3",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -81,6 +81,8 @@ table Dim_Hotel
 		summarizeBy: none
 		sourceColumn: OpenDate
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	hierarchy 'Hotel Hierarchy'
 		lineageTag: c9f27619-4598-4369-b16e-9c60cf8b54e5
 

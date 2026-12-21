@@ -12,6 +12,8 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
 
+annotation PBI_QueryOrder = ["Dim_Date","Dim_Hotel","Dim_RoomType","Dim_Channel","Dim_Country","Dim_GuestSegment","Dim_Guest","Fact_Booking","Fact_RoomNight","Fact_RoomInventory","Fact_Plan","_Measures","DataFolder"]
+
 ref table Dim_Date
 ref table Dim_Hotel
 ref table Dim_RoomType

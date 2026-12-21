@@ -12,6 +12,8 @@ table Dim_Date
 		summarizeBy: none
 		sourceColumn: Date
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column Year
 		dataType: int64
 		formatString: 0
@@ -53,6 +55,8 @@ table Dim_Date
 		lineageTag: 64545168-0f60-47a2-a623-627122ad8629
 		summarizeBy: none
 		sourceColumn: MonthStart
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	/// 1 = thứ Hai … 7 = Chủ nhật
 	column WeekdayNo
@@ -129,4 +133,8 @@ table Dim_Date
 				    Typed = Table.TransformColumnTypes(Source, {{"Date", type date}, {"Year", Int64.Type}, {"Quarter", type text}, {"MonthNo", Int64.Type}, {"MonthName", type text}, {"YearMonth", type text}, {"MonthStart", type date}, {"WeekdayNo", Int64.Type}, {"WeekdayName", type text}, {"IsWeekend", Int64.Type}, {"ISOWeek", Int64.Type}, {"EUWinterHoliday", Int64.Type}, {"IsActualPeriod", Int64.Type}}, "en-US")
 				in
 				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
 

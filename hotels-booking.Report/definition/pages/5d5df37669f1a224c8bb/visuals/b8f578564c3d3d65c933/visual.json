@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "b8f578564c3d3d65c933",
   "position": {
     "x": 1218,
@@ -345,6 +345,50 @@
           },
           "selector": {
             "metadata": "_Measures.Room Night Share"
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "194.42120236598643D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Room Night Share"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "235.6966278584992D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Dim_Country.CountryName"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "201.26966411105138D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Room Nights Sold YoY %"
           }
         }
       ]

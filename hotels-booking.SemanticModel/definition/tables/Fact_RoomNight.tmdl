@@ -17,6 +17,8 @@ table Fact_RoomNight
 		summarizeBy: none
 		sourceColumn: StayDate
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column HotelID
 		dataType: string
 		isHidden

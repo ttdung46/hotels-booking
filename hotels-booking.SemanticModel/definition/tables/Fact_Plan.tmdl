@@ -10,6 +10,8 @@ table Fact_Plan
 		summarizeBy: none
 		sourceColumn: MonthStart
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column HotelID
 		dataType: string
 		isHidden

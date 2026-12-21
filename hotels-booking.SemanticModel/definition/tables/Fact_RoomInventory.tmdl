@@ -10,6 +10,8 @@ table Fact_RoomInventory
 		summarizeBy: none
 		sourceColumn: Date
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column HotelID
 		dataType: string
 		isHidden
