@@ -27,6 +27,8 @@ The repo has three parts: the CSV dataset (bookings, room nights, inventory and 
 
 Screenshots show 2026 (January to November) with all hotels and channels selected.
 
+No Power BI? Open [hotels-booking-report.pdf](hotels-booking-report.pdf) for a quick look at all 3 pages.
+
 **Executive Overview:** revenue against last year and plan.
 
 ![Executive Overview page](images/executive-overview.png)
@@ -66,6 +68,7 @@ Hotels-Booking-Dataset/
 ├── hotels-booking.SemanticModel/   Semantic model (TMDL)
 ├── hotels-booking.Report/          Report (PBIR)
 ├── images/                         Report screenshots used in this README
+├── hotels-booking-report.pdf       PDF export of the 3 report pages
 ├── Saola_Seafoam_Theme.json        Report theme
 ├── .gitignore
 └── README.md
@@ -82,6 +85,7 @@ The repo includes a semantic model and a 3-page report built on this dataset.
 | hotels-booking.SemanticModel/ | The model as TMDL: tables, relationships, measures |
 | hotels-booking.Report/ | The report as PBIR |
 | images/ | Screenshots of the 3 report pages |
+| hotels-booking-report.pdf | PDF export of the 3 report pages, for a quick view |
 | Saola_Seafoam_Theme.json | Report color theme |
 
 ### Open the report after cloning
